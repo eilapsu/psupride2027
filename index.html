@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบจัดการข้อมูลรางวัลและยืนยันการเข้ารับรางวัล งานคุณค่าสงขลานครินทร์</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Anuphan & Noto Sans Thai -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- SheetJS (xlsx) for Excel/CSV import & export -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        psu: {
+                            DEFAULT: '#003C71',
+                            light: '#0056A3',
+                            dark: '#00284D',
+                            soft: '#EBF2F7'
+                        }
+                    },
+                    fontFamily: {
+                        heading: ['Anuphan', 'Noto Sans Thai', 'sans-serif'],
+                        sans: ['Noto Sans Thai', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FFFFFF;
+            color: #1F2937;
+            font-family: 'Noto Sans Thai', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Anuphan', 'Noto Sans Thai', sans-serif;
+        }
+        /* Custom Scrollbar for clean tables */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F3F4F6;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+        /* Toggle Switch */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #003C71;
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #003C71;
+        }
+        .cell-error {
+            background-color: #FEF2F2 !important;
+            border-color: #FCA5A5 !important;
+            color: #991B1B !important;
+        }
+        .cell-cleaned {
+            background-color: #ECFDF5 !important;
+            border-color: #6EE7B7 !important;
+            color: #065F46 !important;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-white border-b border-gray-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+                <!-- Brand -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-psu flex items-center justify-center text-white shadow-sm shrink-0">
+                        <i data-lucide="award" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-base sm:text-lg font-bold text-psu leading-tight">
+                            ระบบจัดการข้อมูลรางวัลและยืนยันการเข้ารับรางวัล
+                        </h1>
+                        <p class="text-xs text-gray-500">
+                            งานคุณค่าสงขลานครินทร์ ประจำปี 2569 (PSU Value Award Portal)
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Mode Badge & Tabs -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <span id="connection-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                        โหมดจำลอง (Mock Data)
+                    </span>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <nav class="flex space-x-1 overflow-x-auto pb-0 -mb-px" aria-label="Tabs">
+                <button onclick="switchTab('dashboard')" id="tab-dashboard"
+                    class="tab-btn whitespace-nowrap py-3 px-4 border-b-2 font-medium text-sm flex items-center gap-2 transition-colors border-psu text-psu">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                    1. ภาพรวมและนำเข้าข้อมูล (Index)
+                </button>
+                <button onclick="switchTab('cleaning')" id="tab-cleaning"
+                    class="tab-btn whitespace-nowrap py-3 px-4 border-b-2 font-medium text-sm flex items-center gap-2 transition-colors border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    2. ตรวจสอบและจัดการข้อมูล (Data Cleaning)
+                </button>
+                <button onclick="switchTab('rsvp')" id="tab-rsvp"
+                    class="tab-btn whitespace-nowrap py-3 px-4 border-b-2 font-medium text-sm flex items-center gap-2 transition-colors border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300">
+                    <i data-lucide="user-check" class="w-4 h-4"></i>
+                    3. ผู้รับรางวัลยืนยันเข้าร่วมงาน (RSVP Portal)
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- =========================================
+             TAB 1: DASHBOARD & IMPORT (ADMIN)
+        ========================================== -->
+        <section id="view-dashboard" class="fade-in space-y-6">
+            <!-- KPI Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+                <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+                    <div class="flex items-center justify-between text-gray-500 text-xs font-medium mb-1">
+                        <span>ประเภทรางวัลทั้งหมด</span>
+                        <i data-lucide="layers" class="w-4 h-4 text-psu"></i>
+                    </div>
+                    <div class="text-2xl font-bold text-gray-900" id="kpi-total-awards">0</div>
+                    <div class="text-xs text-gray-400 mt-1">รายการในสารบัญ Index</div>
+                </div>
+
+                <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+                    <div class="flex items-center justify-between text-gray-500 text-xs font-medium mb-1">
+                        <span>ผู้รับรางวัลรวม</span>
+                        <i data-lucide="users" class="w-4 h-4 text-blue-600"></i>
+                    </div>
+                    <div class="text-2xl font-bold text-gray-900" id="kpi-total-recipients">0</div>
+                    <div class="text-xs text-gray-400 mt-1">บุคคลและหน่วยงาน</div>
+                </div>
+
+                <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+                    <div class="flex items-center justify-between text-gray-500 text-xs font-medium mb-1">
+                        <span>สิทธิ์ขึ้นรับบนเวที</span>
+                        <i data-lucide="mic" class="w-4 h-4 text-psu"></i>
+                    </div>
+                    <div class="text-2xl font-bold text-psu" id="kpi-onstage-count">0</div>
+                    <div class="text-xs text-gray-400 mt-1">เปิดรับยืนยัน RSVP</div>
+                </div>
+
+                <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+                    <div class="flex items-center justify-between text-gray-500 text-xs font-medium mb-1">
+                        <span>ยืนยันเข้าร่วม (วันงาน)</span>
+                        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
+                    </div>
+                    <div class="text-2xl font-bold text-emerald-600" id="kpi-rsvp-confirmed">0</div>
+                    <div class="text-xs text-gray-500 mt-1" id="kpi-food-summary">ทั่วไป 0 | ฮาลาล 0 | มังสวิรัติ 0</div>
+                </div>
+
+                <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm col-span-2 lg:col-span-1">
+                    <div class="flex items-center justify-between text-gray-500 text-xs font-medium mb-1">
+                        <span>รางวัลที่พบข้อมูลผิดกฎ</span>
+                        <i data-lucide="alert-triangle" class="w-4 h-4 text-red-500"></i>
+                    </div>
+                    <div class="text-2xl font-bold text-red-600" id="kpi-error-awards">0</div>
+                    <div class="text-xs text-gray-400 mt-1">ควรตรวจคำก่อนพิมพ์โล่</div>
+                </div>
+            </div>
+
+            <!-- Import Panel -->
+            <div class="bg-psu-soft/60 border border-psu/15 rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <h2 class="text-base font-bold text-psu flex items-center gap-2">
+                        <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+                        นำเข้าข้อมูลรางวัล (Import-First)
+                    </h2>
+                    <p class="text-xs sm:text-sm text-gray-600">
+                        รองรับไฟล์ Excel (`.xlsx`) หรือ `.csv` โดยมีคอลัมน์หลักด้านซ้ายสุด:
+                        <span class="font-medium text-gray-800 bg-white px-1.5 py-0.5 rounded border border-gray-200">
+                            ประเภทรางวัล, คำนำหน้า/ตำแหน่ง, ชื่อ, นามสกุล, สังกัด/หน่วยงาน, อีเมล
+                        </span>
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                    <select id="import-target-sheet" class="text-sm rounded-xl border border-gray-300 bg-white px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-psu">
+                        <!-- Populated by JS -->
+                    </select>
+
+                    <label class="cursor-pointer inline-flex items-center gap-2 bg-psu hover:bg-psu-light text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-sm transition-colors">
+                        <i data-lucide="upload" class="w-4 h-4"></i>
+                        นำเข้าไฟล์ Excel/CSV
+                        <input type="file" id="excel-file-input" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleFileImport(event)">
+                    </label>
+
+                    <button onclick="simulateDirtyImport()" class="inline-flex items-center gap-1.5 bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 text-sm font-medium px-3.5 py-2.5 rounded-xl transition-colors" title="จำลองการนำเข้าข้อมูลที่มีคำผิดกฎเพื่อทดสอบระบบ Auto-Clean">
+                        <i data-lucide="flask-conical" class="w-4 h-4 text-amber-600"></i>
+                        จำลองข้อมูลผิดกฎ
+                    </button>
+                </div>
+            </div>
+
+            <!-- Index Table -->
+            <div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
+                <div class="px-5 py-4 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-base font-bold text-gray-900">สารบัญข้อมูลรางวัล (Index)</h3>
+                        <p class="text-xs text-gray-500">โครงสร้างตาม Google Sheet: PSUPride-Award-Data-2569</p>
+                    </div>
+                    <div class="relative">
+                        <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="index-search" onkeyup="renderIndexTable()" placeholder="ค้นหารหัสชีต หรือชื่อรางวัล..."
+                            class="pl-9 pr-4 py-2 text-sm border border-gray-300 rounded-xl w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-psu">
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200 text-sm">
+                        <thead class="bg-gray-50 text-gray-600 font-semibold">
+                            <tr>
+                                <th class="px-4 py-3 text-left whitespace-nowrap">รหัสชีต</th>
+                                <th class="px-4 py-3 text-left min-w-[220px]">ชื่อรางวัล</th>
+                                <th class="px-4 py-3 text-left whitespace-nowrap">หมวดหมู่</th>
+                                <th class="px-4 py-3 text-center whitespace-nowrap">สถานะข้อมูล</th>
+                                <th class="px-4 py-3 text-right whitespace-nowrap">ผู้ได้รางวัลทั้งหมด</th>
+                                <th class="px-4 py-3 text-right whitespace-nowrap">ผู้มารับ (วันงาน)</th>
+                                <th class="px-4 py-3 text-center whitespace-nowrap">สิทธิ์ขึ้นรับบนเวที</th>
+                                <th class="px-4 py-3 text-left whitespace-nowrap">เกียรติบัตร/โล่</th>
+                                <th class="px-4 py-3 text-left whitespace-nowrap">ผู้ประสานงาน/หน่วยงาน</th>
+                                <th class="px-4 py-3 text-center whitespace-nowrap">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="index-table-body" class="divide-y divide-gray-100 bg-white">
+                            <!-- Rendered by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================
+             TAB 2: DATA PREVIEW & CLEANING
+        ========================================== -->
+        <section id="view-cleaning" class="hidden fade-in space-y-5">
+            <!-- Toolbar -->
+            <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="flex flex-wrap items-center gap-3">
+                    <label class="text-sm font-medium text-gray-700">เลือกรหัสรางวัล:</label>
+                    <select id="cleaning-sheet-select" onchange="loadCleaningSheet(this.value)"
+                        class="text-sm font-medium rounded-xl border border-gray-300 bg-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-psu">
+                        <!-- Populated by JS -->
+                    </select>
+                    <span id="cleaning-error-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
+                        กำลังตรวจสอบ...
+                    </span>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="runAutoClean()" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-4 py-2 rounded-xl shadow-sm transition-colors">
+                        <i data-lucide="wand-2" class="w-4 h-4"></i>
+                        Auto-Clean ข้อมูลทั้งหมด
+                    </button>
+                    <button onclick="saveCleaningChanges()" class="inline-flex items-center gap-2 bg-psu hover:bg-psu-light text-white text-sm font-medium px-4 py-2 rounded-xl shadow-sm transition-colors">
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        บันทึกข้อมูล
+                    </button>
+                    <button onclick="exportCurrentSheetCSV()" class="inline-flex items-center gap-2 bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 text-sm font-medium px-3.5 py-2 rounded-xl transition-colors">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        Export CSV
+                    </button>
+                </div>
+            </div>
+
+            <!-- Cleaning Rules Legend -->
+            <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4 text-xs text-gray-600 flex flex-wrap gap-x-6 gap-y-2 items-center">
+                <span class="font-semibold text-gray-800 flex items-center gap-1.5">
+                    <i data-lucide="info" class="w-4 h-4 text-psu"></i> เกณฑ์การตรวจสอบอัตโนมัติ:
+                </span>
+                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-red-100 border border-red-300 inline-block"></span> ผิดเกณฑ์ (คุณวุฒิ/คำย่อ/ปี ค.ศ.)</span>
+                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-100 border border-emerald-300 inline-block"></span> แก้ไขแล้ว (Auto-Cleaned)</span>
+                <span>ตัดคำ: <code>ดร., นพ., พญ., นสพ., ทพ., ภก., พว., พท., ครู, ทนาย</code></span>
+                <span>ขยายคำ: <code>ศ.→ศาสตราจารย์, รศ.→รองศาสตราจารย์, ผศ.→ผู้ช่วยศาสตราจารย์, อ.→อาจารย์</code></span>
+                <span>ปี: <code>ค.ศ. → พ.ศ.</code></span>
+                <span class="text-psu font-medium">* กรณีประเภท "หน่วยงาน" จะข้ามการตรวจคำนำหน้าและนามสกุล</span>
+            </div>
+
+            <!-- Editable Data Table -->
+            <div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200 text-sm" id="cleaning-table">
+                        <thead class="bg-gray-50 text-gray-700 font-semibold" id="cleaning-thead"></thead>
+                        <tbody class="divide-y divide-gray-100 bg-white" id="cleaning-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================
+             TAB 3: RECIPIENT RSVP PORTAL
+        ========================================== -->
+        <section id="view-rsvp" class="hidden fade-in">
+            <div class="max-w-3xl mx-auto space-y-6">
+                
+                <!-- Login Card -->
+                <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
+                    <div class="text-center max-w-lg mx-auto mb-5">
+                        <div class="w-12 h-12 rounded-2xl bg-psu-soft text-psu flex items-center justify-center mx-auto mb-3">
+                            <i data-lucide="mail-check" class="w-6 h-6"></i>
+                        </div>
+                        <h2 class="text-xl font-bold text-gray-900">ระบบยืนยันการเข้ารับรางวัล (RSVP Portal)</h2>
+                        <p class="text-sm text-gray-500 mt-1">
+                            กรุณากรอกอีเมลที่ลงทะเบียนไว้เพื่อตรวจสอบรายชื่อรางวัล (เฉพาะรางวัลที่เปิดสิทธิ์ขึ้นรับบนเวที) และยืนยันการเข้าร่วมงาน
+                        </p>
+                    </div>
+
+                    <form onsubmit="handleRsvpLogin(event)" class="flex flex-col sm:flex-row gap-2.5 max-w-lg mx-auto">
+                        <input type="email" id="rsvp-email-input" required placeholder="ตัวอย่าง: somchai.s@psu.ac.th"
+                            class="flex-1 px-4 py-2.5 text-sm border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-psu">
+                        <button type="submit" class="bg-psu hover:bg-psu-light text-white text-sm font-medium px-6 py-2.5 rounded-xl shadow-sm transition-colors whitespace-nowrap">
+                            เข้าสู่ระบบ
+                        </button>
+                    </form>
+
+                    <!-- Demo quick login buttons -->
+                    <div class="mt-4 pt-4 border-t border-gray-100 text-center">
+                        <p class="text-xs text-gray-400 mb-2">อีเมลตัวอย่างสำหรับทดสอบในระบบ (Mock Data):</p>
+                        <div class="flex flex-wrap justify-center gap-2">
+                            <button onclick="quickLogin('somchai.s@psu.ac.th')" class="text-xs px-3 py-1.5 rounded-full bg-gray-100 hover:bg-psu-soft hover:text-psu text-gray-600 transition-colors">
+                                somchai.s@psu.ac.th (บุคคล • 2 รางวัล)
+                            </button>
+                            <button onclick="quickLogin('eng.pr@psu.ac.th')" class="text-xs px-3 py-1.5 rounded-full bg-gray-100 hover:bg-psu-soft hover:text-psu text-gray-600 transition-colors">
+                                eng.pr@psu.ac.th (หน่วยงาน • เพิ่มผู้แทนได้)
+                            </button>
+                            <button onclick="quickLogin('unknown@psu.ac.th')" class="text-xs px-3 py-1.5 rounded-full bg-gray-100 hover:bg-red-50 hover:text-red-600 text-gray-600 transition-colors">
+                                unknown@psu.ac.th (ทดสอบไม่พบสิทธิ์)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alert Area -->
+                <div id="rsvp-alert" class="hidden"></div>
+
+                <!-- RSVP Form Content (Shown after login) -->
+                <div id="rsvp-content" class="hidden space-y-6">
+                    <!-- Dynamic Award Cards Rendered Here -->
+                    <div id="rsvp-awards-list" class="space-y-5"></div>
+
+                    <!-- Submit Bar -->
+                    <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="text-sm text-gray-600">
+                            เมื่อกดยืนยัน ระบบจะบันทึกข้อมูลและอัปเดตสถิติในหน้าภาพรวมทันที
+                        </div>
+                        <button onclick="submitAllRSVP()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm px-6 py-3 rounded-xl shadow-sm transition-colors flex items-center justify-center gap-2">
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                            ยืนยันการเข้าร่วมงาน
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Custom Modal (Replaces alert/confirm) -->
+    <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-gray-100 space-y-4">
+            <div class="flex items-start gap-3">
+                <div id="modal-icon" class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"></div>
+                <div>
+                    <h3 id="modal-title" class="text-base font-bold text-gray-900"></h3>
+                    <p id="modal-message" class="text-sm text-gray-600 mt-1"></p>
+                </div>
+            </div>
+            <div id="modal-actions" class="flex justify-end gap-2 pt-2"></div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-t border-gray-200 bg-gray-50 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-500 gap-2">
+            <span>งานคุณค่าสงขลานครินทร์ (PSU Value Award Portal) ประจำปี 2569</span>
+            <span>มหาวิทยาลัยสงขลานครินทร์ • ออกแบบสำหรับ GitHub Pages และ Google Apps Script</span>
+        </div>
+    </footer>
+
+    <script>
+        /**
+         * =====================================================================
+         * CONFIGURATION (สลับโหมด Mock / API จริงของ Google Apps Script ได้ที่นี่)
+         * =====================================================================
+         */
+        const API_URL = ""; // วาง URL ของ Google Apps Script Web App ที่นี่
+        const USE_MOCK = true; // เปลี่ยนเป็น false เมื่อต้องการเรียก API จริง
+
+        /**
+         * =====================================================================
+         * MOCK DATA STORE (โครงสร้างตาม Google Sheet: PSUPride-Award-Data-2569)
+         * =====================================================================
+         */
+        const INITIAL_INDEX = [
+            { sheet: "ก-1", name: "รางวัลนักวิจัยดีเด่น มหาวิทยาลัยสงขลานครินทร์", category: "วิจัยและนวัตกรรม", status: "ตรวจแล้ว", total: 2, attendees: 0, onStage: true, certStatus: "จัดทำโล่ (2)", coordinator: "สำนักวิจัยและพัฒนา" },
+            { sheet: "ก-2", name: "รางวัลผู้สร้างชื่อเสียงด้านบริการวิชาการแก่สังคม", category: "บริการวิชาการ", status: "รอตรวจคำ", total: 2, attendees: 0, onStage: true, certStatus: "เกียรติบัตร (2)", coordinator: "กองบริการวิชาการ" },
+            { sheet: "ข-1", name: "รางวัลหน่วยงานต้นแบบด้านการบริหารจัดการที่ดี", category: "หน่วยงานดีเด่น", status: "ตรวจแล้ว", total: 1, attendees: 0, onStage: true, certStatus: "โล่เกียรติยศ (1)", coordinator: "กองทรัพยากรบุคคล" },
+            { sheet: "ข-2", name: "รางวัลอาจารย์ตัวอย่างด้านการเรียนการสอน", category: "การเรียนการสอน", status: "รอตรวจคำ", total: 1, attendees: 0, onStage: false, certStatus: "เกียรติบัตร (1)", coordinator: "สำนักการศึกษาฯ" },
+            { sheet: "ค-1", name: "รางวัลบุคลากรสายอำนวยการดีเด่น", category: "สายอำนวยการ", status: "ยังไม่มีข้อมูล", total: 0, attendees: 0, onStage: false, certStatus: "-", coordinator: "กองทรัพยากรบุคคล" }
+        ];
+
+        // Dynamic column structures per sheet (บังคับ 6 คอลัมน์ซ้ายสุดเหมือนกันทุกชีต)
+        let dbAwardData = {
+            "ก-1": {
+                headers: ["ประเภทรางวัล", "คำนำหน้า/ตำแหน่ง", "ชื่อ", "นามสกุล", "สังกัด/หน่วยงาน", "อีเมล", "ชื่อผลงาน", "ปีที่ได้รับ"],
+                rows: [
+                    ["บุคคล", "ศ.ดร.", "สมชาย", "สายทอง", "คณะวิทยาศาสตร์", "somchai.s@psu.ac.th", "การพัฒนานาโนวัสดุเพื่อพลังงานสะอาด", "2025"],
+                    ["บุคคล", "รศ.นพ.", "วิชัย", "ใจดี", "คณะแพทยศาสตร์", "wichai.j@psu.ac.th", "นวัตกรรมการวินิจฉัยโรคเขตร้อน", "2569"]
+                ]
+            },
+            "ก-2": {
+                headers: ["ประเภทรางวัล", "คำนำหน้า/ตำแหน่ง", "ชื่อ", "นามสกุล", "สังกัด/หน่วยงาน", "อีเมล", "โครงการ"],
+                rows: [
+                    ["บุคคล", "ศาสตราจารย์", "สมชาย", "สายทอง", "คณะวิทยาศาสตร์", "somchai.s@psu.ac.th", "โครงการถ่ายทอดเทคโนโลยีชุมชน"],
+                    ["บุคคล", "ผศ.ดร.", "สุดา", "รักเรียน", "คณะศิลปศาสตร์", "suda.r@psu.ac.th", "การท่องเที่ยวเชิงวัฒนธรรมภาคใต้"]
+                ]
+            },
+            "ข-1": {
+                headers: ["ประเภทรางวัล", "คำนำหน้า/ตำแหน่ง", "ชื่อ", "นามสกุล", "สังกัด/หน่วยงาน", "อีเมล", "รางวัลระดับ"],
+                rows: [
+                    ["หน่วยงาน", "", "คณะวิศวกรรมศาสตร์", "", "มหาวิทยาลัยสงขลานครินทร์ วิทยาเขตหาดใหญ่", "eng.pr@psu.ac.th", "ดีเลิศ"]
+                ]
+            },
+            "ข-2": {
+                headers: ["ประเภทรางวัล", "คำนำหน้า/ตำแหน่ง", "ชื่อ", "นามสกุล", "สังกัด/หน่วยงาน", "อีเมล", "สาขาวิชา"],
+                rows: [
+                    ["บุคคล", "อ.ดร.", "ปิยะ", "มั่นคง", "คณะวิทยาการจัดการ", "piya.m@psu.ac.th", "การจัดการสมัยใหม่"]
+                ]
+            },
+            "ค-1": {
+                headers: ["ประเภทรางวัล", "คำนำหน้า/ตำแหน่ง", "ชื่อ", "นามสกุล", "สังกัด/หน่วยงาน", "อีเมล"],
+                rows: []
+            }
+        };
+
+        let dbIndex = JSON.parse(JSON.stringify(INITIAL_INDEX));
+        // Stores RSVP submissions keyed by `${sheet}__${email}`
+        let dbRSVPs = {};
+
+        // Cleaning state
+        let currentCleaningSheet = "ก-1";
+        let cleanedCellsMap = {}; // { "sheet_r_c": true }
+
+        // Current RSVP User state
+        let currentRsvpEmail = "";
+        let currentRsvpMatches = []; // Array of { sheet, awardName, rowIndex, type, rowObj }
+
+        /**
+         * =====================================================================
+         * CLEANING & VALIDATION RULES (เกณฑ์งานคุณค่าสงขลานครินทร์)
+         * =====================================================================
+         */
+        const STRIP_TITLES = ["ดร.", "นพ.", "พญ.", "นสพ.", "ทพ.", "ภก.", "พว.", "พท.", "ครู", "ทนาย"];
+        const EXPAND_TITLES = [
+            { abbr: "รศ.", full: "รองศาสตราจารย์" },
+            { abbr: "ผศ.", full: "ผู้ช่วยศาสตราจารย์" },
+            { abbr: "ศ.", full: "ศาสตราจารย์" },
+            { abbr: "อ.", full: "อาจารย์" }
+        ];
+
+        function checkCellRule(value, header, rowType) {
+            const val = String(value ?? "").trim();
+            if (!val) return { isError: false, suggestion: val };
+
+            // เงื่อนไขพิเศษ: หากเป็น "หน่วยงาน" ให้ข้ามการตรวจคำนำหน้าและนามสกุล
+            if (rowType === "หน่วยงาน" && (header.includes("คำนำหน้า") || header.includes("นามสกุล"))) {
+                return { isError: false, suggestion: val };
+            }
+
+            let cleaned = val;
+            let hasIssue = false;
+
+            // 1. Check Title / Prefix column
+            if (header.includes("คำนำหน้า") || header.includes("ตำแหน่ง")) {
+                // Check forbidden qualifications / professions
+                STRIP_TITLES.forEach(t => {
+                    if (cleaned.includes(t)) {
+                        hasIssue = true;
+                        cleaned = cleaned.replaceAll(t, "").trim();
+                    }
+                });
+                // Expand abbreviations (check longer ones like รศ./ผศ. before ศ.)
+                EXPAND_TITLES.forEach(item => {
+                    if (cleaned.includes(item.abbr)) {
+                        hasIssue = true;
+                        cleaned = cleaned.replaceAll(item.abbr, item.full).trim();
+                    }
+                });
+            }
+
+            // 2. Check Year column (ค.ศ. -> พ.ศ.)
+            if (header.includes("ปี")) {
+                const yearMatch = cleaned.match(/\b(19\d{2}|20\d{2})\b/);
+                if (yearMatch) {
+                    hasIssue = true;
+                    const ad = parseInt(yearMatch[1], 10);
+                    cleaned = cleaned.replace(yearMatch[1], String(ad + 543));
+                }
+            }
+
+            return { isError: hasIssue, suggestion: cleaned.replace(/\s+/g, " ").trim() };
+        }
+
+        function countSheetErrors(sheetId) {
+            const data = dbAwardData[sheetId];
+            if (!data || !data.rows.length) return 0;
+            let count = 0;
+            data.rows.forEach(row => {
+                const rowType = String(row[0] || "บุคคล").trim();
+                row.forEach((cell, cIdx) => {
+                    const check = checkCellRule(cell, data.headers[cIdx] || "", rowType);
+                    if (check.isError) count++;
+                });
+            });
+            return count;
+        }
+
+        /**
+         * =====================================================================
+         * API COMMUNICATION (รองรับทั้ง Mock และ GAS Web App)
+         * =====================================================================
+         */
+        async function apiPost(payload) {
+            if (USE_MOCK || !API_URL) {
+                return { status: "success", mock: true };
+            }
+            const res = await fetch(API_URL, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" }, // หลีกเลี่ยง CORS Preflight
+                body: JSON.stringify(payload)
+            });
+            return await res.json();
+        }
+
+        async function apiGet(queryParams) {
+            if (USE_MOCK || !API_URL) {
+                return null;
+            }
+            const res = await fetch(`${API_URL}?${queryParams}`);
+            return await res.json();
+        }
+
+        /**
+         * =====================================================================
+         * UI INITIALIZATION & NAVIGATION
+         * =====================================================================
+         */
+        window.onload = function() {
+            updateConnectionBadge();
+            populateSheetSelects();
+            recalcAndRenderAll();
+            lucide.createIcons();
+        };
+
+        function updateConnectionBadge() {
+            const badge = document.getElementById("connection-badge");
+            if (!USE_MOCK && API_URL) {
+                badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200";
+                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> เชื่อมต่อ Google Sheets API`;
+            } else {
+                badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200";
+                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> โหมดจำลอง (Mock Data)`;
+            }
+        }
+
+        function switchTab(tabName) {
+            ["dashboard", "cleaning", "rsvp"].forEach(t => {
+                document.getElementById(`view-${t}`).classList.add("hidden");
+                const btn = document.getElementById(`tab-${t}`);
+                btn.classList.remove("border-psu", "text-psu");
+                btn.classList.add("border-transparent", "text-gray-500");
+            });
+            document.getElementById(`view-${tabName}`).classList.remove("hidden");
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            activeBtn.classList.add("border-psu", "text-psu");
+            activeBtn.classList.remove("border-transparent", "text-gray-500");
+
+            if (tabName === "cleaning") {
+                loadCleaningSheet(currentCleaningSheet);
+            } else if (tabName === "dashboard") {
+                recalcAndRenderAll();
+            }
+            lucide.createIcons();
+        }
+
+        function populateSheetSelects() {
+            const importSel = document.getElementById("import-target-sheet");
+            const cleanSel = document.getElementById("cleaning-sheet-select");
+            const optionsHtml = dbIndex.map(item =>
+                `<option value="${item.sheet}">${item.sheet} — ${item.name}</option>`
+            ).join("");
+            importSel.innerHTML = optionsHtml;
+            cleanSel.innerHTML = optionsHtml;
+            cleanSel.value = currentCleaningSheet;
+        }
+
+        function recalcAndRenderAll() {
+            let totalRecipients = 0;
+            let onStageCount = 0;
+            let totalConfirmedAttendees = 0;
+            let errorAwardsCount = 0;
+            let foodCounts = { "ทั่วไป": 0, "ฮาลาล": 0, "มังสวิรัติ": 0 };
+
+            // Recalculate RSVP counts per sheet
+            const sheetAttendeeMap = {};
+            Object.values(dbRSVPs).forEach(r => {
+                if (r.attend === "yes") {
+                    if (r.type === "หน่วยงาน") {
+                        const reps = r.representatives || [];
+                        sheetAttendeeMap[r.sheet] = (sheetAttendeeMap[r.sheet] || 0) + reps.length;
+                        totalConfirmedAttendees += reps.length;
+                        reps.forEach(rep => {
+                            if (foodCounts[rep.food] !== undefined) foodCounts[rep.food]++;
+                        });
+                    } else {
+                        sheetAttendeeMap[r.sheet] = (sheetAttendeeMap[r.sheet] || 0) + 1;
+                        totalConfirmedAttendees += 1;
+                        if (foodCounts[r.food] !== undefined) foodCounts[r.food]++;
+                    }
+                }
+            });
+
+            // Sync Index stats
+            dbIndex.forEach(item => {
+                const data = dbAwardData[item.sheet];
+                item.total = data ? data.rows.length : 0;
+                item.attendees = sheetAttendeeMap[item.sheet] || 0;
+                const errs = countSheetErrors(item.sheet);
+
+                if (item.total === 0) {
+                    item.status = "ยังไม่มีข้อมูล";
+                } else if (errs > 0) {
+                    item.status = `พบผิดกฎ (${errs})`;
+                    errorAwardsCount++;
+                } else {
+                    item.status = "ตรวจแล้ว";
+                }
+
+                totalRecipients += item.total;
+                if (item.onStage) onStageCount++;
+            });
+
+            // Update KPI Cards
+            document.getElementById("kpi-total-awards").textContent = dbIndex.length;
+            document.getElementById("kpi-total-recipients").textContent = totalRecipients;
+            document.getElementById("kpi-onstage-count").textContent = onStageCount;
+            document.getElementById("kpi-rsvp-confirmed").textContent = totalConfirmedAttendees;
+            document.getElementById("kpi-food-summary").textContent =
+                `ทั่วไป ${foodCounts["ทั่วไป"]} | ฮาลาล ${foodCounts["ฮาลาล"]} | มังสวิรัติ ${foodCounts["มังสวิรัติ"]}`;
+            document.getElementById("kpi-error-awards").textContent = errorAwardsCount;
+
+            renderIndexTable();
+        }
+
+        function renderIndexTable() {
+            const tbody = document.getElementById("index-table-body");
+            const search = (document.getElementById("index-search").value || "").toLowerCase();
+
+            const filtered = dbIndex.filter(item =>
+                item.sheet.toLowerCase().includes(search) ||
+                item.name.toLowerCase().includes(search) ||
+                item.category.toLowerCase().includes(search)
+            );
+
+            tbody.innerHTML = filtered.map(item => {
+                let statusBadge = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-600">ยังไม่มีข้อมูล</span>`;
+                if (item.status === "ตรวจแล้ว") {
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200"><i data-lucide="check" class="w-3 h-3"></i> ตรวจแล้ว</span>`;
+                } else if (item.status.startsWith("พบผิดกฎ")) {
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-50 text-red-700 border border-red-200"><i data-lucide="alert-circle" class="w-3 h-3"></i> ${item.status}</span>`;
+                }
+
+                return `
+                <tr class="hover:bg-gray-50/80 transition-colors">
+                    <td class="px-4 py-3 font-bold text-psu whitespace-nowrap">${item.sheet}</td>
+                    <td class="px-4 py-3 font-medium text-gray-900">${item.name}</td>
+                    <td class="px-4 py-3 text-gray-600 whitespace-nowrap">${item.category}</td>
+                    <td class="px-4 py-3 text-center whitespace-nowrap">${statusBadge}</td>
+                    <td class="px-4 py-3 text-right font-semibold text-gray-900">${item.total}</td>
+                    <td class="px-4 py-3 text-right font-semibold text-emerald-600">${item.attendees}</td>
+                    <td class="px-4 py-3 text-center whitespace-nowrap">
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" ${item.onStage ? "checked" : ""} onchange="toggleOnStage('${item.sheet}', this.checked)" class="sr-only peer">
+                            <div class="w-10 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-psu"></div>
+                        </label>
+                    </td>
+                    <td class="px-4 py-3 text-gray-600 whitespace-nowrap text-xs">${item.certStatus}</td>
+                    <td class="px-4 py-3 text-gray-500 whitespace-nowrap text-xs">${item.coordinator}</td>
+                    <td class="px-4 py-3 text-center whitespace-nowrap">
+                        <button onclick="openSheetInCleaning('${item.sheet}')" class="text-xs font-medium text-psu hover:text-psu-light bg-psu-soft px-3 py-1.5 rounded-lg transition-colors">
+                            เปิดดูข้อมูล
+                        </button>
+                    </td>
+                </tr>`;
+            }).join("");
+
+            lucide.createIcons();
+        }
+
+        async function toggleOnStage(sheetId, isChecked) {
+            const target = dbIndex.find(i => i.sheet === sheetId);
+            if (!target) return;
+            target.onStage = isChecked;
+            await apiPost({ action: "toggleOnStage", sheet: sheetId, onStage: isChecked });
+            recalcAndRenderAll();
+        }
+
+        function openSheetInCleaning(sheetId) {
+            currentCleaningSheet = sheetId;
+            document.getElementById("cleaning-sheet-select").value = sheetId;
+            switchTab("cleaning");
+        }
+
+        /**
+         * =====================================================================
+         * TAB 1: FILE IMPORT (SheetJS + Overwrite Confirmation)
+         * =====================================================================
+         */
+        function handleFileImport(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const targetSheet = document.getElementById("import-target-sheet").value;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: "array" });
+                    const firstSheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[firstSheetName];
+                    const jsonRows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: "" });
+
+                    if (jsonRows.length < 2) {
+                        showModal("error", "ไฟล์ข้อมูลว่างเปล่า", "ไม่พบแถวข้อมูลในไฟล์ที่เลือก กรุณาตรวจสอบอีกครั้ง");
+                        return;
+                    }
+
+                    const headers = jsonRows[0].map(h => String(h).trim());
+                    const rows = jsonRows.slice(1).filter(r => r.some(cell => String(cell).trim() !== ""));
+
+                    confirmOverwriteImport(targetSheet, headers, rows);
+                } catch (err) {
+                    showModal("error", "ไม่สามารถอ่านไฟล์ได้", "กรุณาอัปโหลดไฟล์นามสกุล .xlsx หรือ .csv ที่ถูกต้อง");
+                } finally {
+                    event.target.value = "";
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function simulateDirtyImport() {
+            const targetSheet = document.getElementById("import-target-sheet").value;
+            const headers = ["ประเภทรางวัล", "คำนำหน้า/ตำแหน่ง", "ชื่อ", "นามสกุล", "สังกัด/หน่วยงาน", "อีเมล", "ปีที่ได้รับ"];
+            const rows = [
+                ["บุคคล", "ผศ.ดร.ทพ.", "ธนา", "เจริญสุข", "คณะทันตแพทยศาสตร์", "thana.c@psu.ac.th", "2024"],
+                ["บุคคล", "อ.นพ.", "กนกวรรณ", "ศิริพงษ์", "คณะแพทยศาสตร์", "kanokwan.s@psu.ac.th", "2025"],
+                ["หน่วยงาน", "", "สำนักนวัตกรรมดิจิทัลและระบบอัจฉริยะ", "", "มหาวิทยาลัยสงขลานครินทร์", "diis@psu.ac.th", "2569"]
+            ];
+            confirmOverwriteImport(targetSheet, headers, rows);
+        }
+
+        function confirmOverwriteImport(sheetId, headers, rows) {
+            const existing = dbAwardData[sheetId];
+            if (existing && existing.rows.length > 0) {
+                showModal(
+                    "warning",
+                    `ยืนยันการเขียนทับข้อมูลในชีต ${sheetId}?`,
+                    `พบข้อมูลเดิมอยู่ ${existing.rows.length} รายการ หากดำเนินการต่อข้อมูลเดิมจะถูกแทนที่ด้วยข้อมูลใหม่ (${rows.length} รายการ) ทั้งหมด`,
+                    [
+                        { label: "ยกเลิก", class: "bg-gray-100 hover:bg-gray-200 text-gray-700", onClick: closeModal },
+                        {
+                            label: "ยืนยันเขียนทับข้อมูล",
+                            class: "bg-psu hover:bg-psu-light text-white",
+                            onClick: async () => {
+                                await applyImport(sheetId, headers, rows);
+                                closeModal();
+                            }
+                        }
+                    ]
+                );
+            } else {
+                applyImport(sheetId, headers, rows);
+            }
+        }
+
+        async function applyImport(sheetId, headers, rows) {
+            dbAwardData[sheetId] = { headers, rows };
+            await apiPost({ action: "saveAwardData", sheet: sheetId, headers, rows });
+            recalcAndRenderAll();
+            openSheetInCleaning(sheetId);
+        }
+
+        /**
+         * =====================================================================
+         * TAB 2: DATA PREVIEW, INLINE EDIT & AUTO-CLEAN
+         * =====================================================================
+         */
+        function loadCleaningSheet(sheetId) {
+            currentCleaningSheet = sheetId;
+            const data = dbAwardData[sheetId] || { headers: [], rows: [] };
+            const thead = document.getElementById("cleaning-thead");
+            const tbody = document.getElementById("cleaning-tbody");
+
+            if (!data.headers.length) {
+                thead.innerHTML = "";
+                tbody.innerHTML = `<tr><td class="p-8 text-center text-gray-400">ยังไม่มีข้อมูลในรหัสรางวัลนี้ กรุณานำเข้าไฟล์จากแท็บที่ 1</td></tr>`;
+                updateCleaningBadge(0);
+                return;
+            }
+
+            // Header
+            thead.innerHTML = `
+                <tr>
+                    <th class="px-3 py-3 text-center w-12 text-gray-400">#</th>
+                    ${data.headers.map(h => `<th class="px-3 py-3 text-left whitespace-nowrap">${h}</th>`).join("")}
+                </tr>
+            `;
+
+            // Body
+            let errCount = 0;
+            tbody.innerHTML = data.rows.map((row, rIdx) => {
+                const rowType = String(row[0] || "บุคคล").trim();
+                const cellsHtml = data.headers.map((h, cIdx) => {
+                    const val = row[cIdx] ?? "";
+                    const check = checkCellRule(val, h, rowType);
+                    const cleanedKey = `${sheetId}_${rIdx}_${cIdx}`;
+                    let cellClass = "border-transparent focus:border-psu focus:ring-1 focus:ring-psu";
+
+                    if (check.isError) {
+                        errCount++;
+                        cellClass = "cell-error";
+                    } else if (cleanedCellsMap[cleanedKey]) {
+                        cellClass = "cell-cleaned";
+                    }
+
+                    return `
+                        <td class="px-2 py-2 min-w-[140px]">
+                            <input type="text" value="${String(val).replace(/"/g, '&quot;')}"
+                                onchange="updateCellValue(${rIdx}, ${cIdx}, this.value)"
+                                class="w-full px-2.5 py-1.5 text-sm rounded-lg border outline-none transition-colors ${cellClass}">
+                        </td>
+                    `;
+                }).join("");
+
+                return `<tr class="hover:bg-gray-50/60"><td class="px-3 py-2 text-center text-xs text-gray-400 font-medium">${rIdx + 1}</td>${cellsHtml}</tr>`;
+            }).join("");
+
+            updateCleaningBadge(errCount);
+        }
+
+        function updateCleaningBadge(errCount) {
+            const badge = document.getElementById("cleaning-error-badge");
+            if (errCount > 0) {
+                badge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-red-50 text-red-700 border border-red-200";
+                badge.innerHTML = `<i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i> พบข้อมูลผิดกฎ ${errCount} ช่อง`;
+            } else {
+                badge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200";
+                badge.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> ข้อมูลถูกต้องตามเกณฑ์ทั้งหมด`;
+            }
+            lucide.createIcons();
+        }
+
+        function updateCellValue(rIdx, cIdx, newVal) {
+            dbAwardData[currentCleaningSheet].rows[rIdx][cIdx] = newVal;
+            delete cleanedCellsMap[`${currentCleaningSheet}_${rIdx}_${cIdx}`];
+            loadCleaningSheet(currentCleaningSheet);
+            recalcAndRenderAll();
+        }
+
+        function runAutoClean() {
+            const data = dbAwardData[currentCleaningSheet];
+            if (!data || !data.rows.length) return;
+            let fixed = 0;
+
+            data.rows.forEach((row, rIdx) => {
+                const rowType = String(row[0] || "บุคคล").trim();
+                row.forEach((val, cIdx) => {
+                    const check = checkCellRule(val, data.headers[cIdx] || "", rowType);
+                    if (check.isError) {
+                        data.rows[rIdx][cIdx] = check.suggestion;
+                        cleanedCellsMap[`${currentCleaningSheet}_${rIdx}_${cIdx}`] = true;
+                        fixed++;
+                    }
+                });
+            });
+
+            loadCleaningSheet(currentCleaningSheet);
+            recalcAndRenderAll();
+            showModal("success", "Auto-Clean เสร็จสมบูรณ์", `ระบบแก้ไขคำและปี พ.ศ. อัตโนมัติจำนวน ${fixed} ช่อง (ไฮไลต์สีเขียว)`);
+        }
+
+        async function saveCleaningChanges() {
+            const data = dbAwardData[currentCleaningSheet];
+            await apiPost({ action: "saveAwardData", sheet: currentCleaningSheet, headers: data.headers, rows: data.rows });
+            showModal("success", "บันทึกข้อมูลสำเร็จ", `ข้อมูลรหัส ${currentCleaningSheet} ถูกบันทึกเรียบร้อยแล้ว`);
+        }
+
+        function exportCurrentSheetCSV() {
+            const data = dbAwardData[currentCleaningSheet];
+            if (!data || !data.headers.length) return;
+            const ws = XLSX.utils.aoa_to_sheet([data.headers, ...data.rows]);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, currentCleaningSheet);
+            XLSX.writeFile(wb, `PSU_Award_${currentCleaningSheet}_cleaned.csv`);
+        }
+
+        /**
+         * =====================================================================
+         * TAB 3: RECIPIENT RSVP PORTAL (รองรับบุคคล & หน่วยงานแบบเพิ่มผู้แทน)
+         * =====================================================================
+         */
+        function quickLogin(email) {
+            document.getElementById("rsvp-email-input").value = email;
+            handleRsvpLogin(new Event("submit"));
+        }
+
+        function handleRsvpLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById("rsvp-email-input").value.trim().toLowerCase();
+            currentRsvpEmail = email;
+            const alertBox = document.getElementById("rsvp-alert");
+            const contentBox = document.getElementById("rsvp-content");
+
+            const matches = [];
+            dbIndex.forEach(idxItem => {
+                if (!idxItem.onStage) return; // เฉพาะรางวัลที่เปิดสิทธิ์ขึ้นรับบนเวทีเท่านั้น
+                const sheetData = dbAwardData[idxItem.sheet];
+                if (!sheetData) return;
+                const emailColIdx = sheetData.headers.findIndex(h => h.includes("อีเมล"));
+                if (emailColIdx === -1) return;
+
+                sheetData.rows.forEach((row, rIdx) => {
+                    if (String(row[emailColIdx] || "").trim().toLowerCase() === email) {
+                        matches.push({
+                            sheet: idxItem.sheet,
+                            awardName: idxItem.name,
+                            type: String(row[0] || "บุคคล").trim(),
+                            prefix: row[1] || "",
+                            firstName: row[2] || "",
+                            lastName: row[3] || "",
+                            affiliation: row[4] || ""
+                        });
+                    }
+                });
+            });
+
+            currentRsvpMatches = matches;
+
+            if (!matches.length) {
+                contentBox.classList.add("hidden");
+                alertBox.classList.remove("hidden");
+                alertBox.className = "bg-red-50 border border-red-200 text-red-700 rounded-2xl p-4 text-sm flex items-start gap-3";
+                alertBox.innerHTML = `<i data-lucide="alert-circle" class="w-5 h-5 shrink-0 mt-0.5"></i>
+                    <div><strong>ไม่พบสิทธิ์ขึ้นรับรางวัลบนเวที</strong><br>อีเมล <code>${email}</code> ไม่พบอยู่ในรายชื่อรางวัลที่เปิดสิทธิ์ขึ้นรับบนเวที กรุณาตรวจสอบอีเมลหรือติดต่อผู้ประสานงาน</div>`;
+                lucide.createIcons();
+                return;
+            }
+
+            alertBox.classList.add("hidden");
+            contentBox.classList.remove("hidden");
+            renderRsvpAwards();
+        }
+
+        function renderRsvpAwards() {
+            const list = document.getElementById("rsvp-awards-list");
+            list.innerHTML = currentRsvpMatches.map((m, i) => {
+                const savedKey = `${m.sheet}__${currentRsvpEmail}`;
+                const saved = dbRSVPs[savedKey] || {
+                    attend: "yes",
+                    food: "ทั่วไป",
+                    correction: "",
+                    representatives: [{ prefix: "", fullName: "", role: "", food: "ทั่วไป" }]
+                };
+
+                const isOrg = m.type === "หน่วยงาน";
+                const displayName = isOrg ? m.firstName : `${m.prefix}${m.firstName} ${m.lastName}`.trim();
+
+                return `
+                <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm space-y-4" data-award-idx="${i}">
+                    <div class="flex flex-wrap items-start justify-between gap-2 border-b border-gray-100 pb-3">
+                        <div>
+                            <span class="inline-block text-xs font-bold text-psu bg-psu-soft px-2.5 py-0.5 rounded-full mb-1">
+                                รหัส ${m.sheet} • ประเภท${m.type}
+                            </span>
+                            <h3 class="text-base font-bold text-gray-900">${m.awardName}</h3>
+                        </div>
+                    </div>
+
+                    <!-- Self-Verification Box -->
+                    <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 space-y-2.5">
+                        <div class="text-xs font-semibold text-gray-500 uppercase tracking-wide flex items-center gap-1.5">
+                            <i data-lucide="file-check" class="w-4 h-4 text-psu"></i>
+                            ตรวจสอบข้อมูลสำหรับพิมพ์ลงโล่ / เกียรติบัตร / สูจิบัตร
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+                            <div><span class="text-gray-500">ชื่อที่แสดง:</span> <strong class="text-gray-900">${displayName}</strong></div>
+                            <div><span class="text-gray-500">สังกัด:</span> <strong class="text-gray-900">${m.affiliation}</strong></div>
+                        </div>
+                        <input type="text" id="rsvp-corr-${i}" value="${saved.correction || ""}" placeholder="หากชื่อ/ตำแหน่ง/สังกัดไม่ถูกต้อง โปรดระบุข้อมูลที่ต้องการแก้ไขที่นี่..."
+                            class="w-full px-3 py-2 text-xs bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-psu">
+                    </div>
+
+                    <!-- Attendance Choice -->
+                    <div class="space-y-2">
+                        <label class="text-sm font-semibold text-gray-800 block">การเข้าร่วมรับรางวัลด้วยตนเอง:</label>
+                        <div class="flex flex-wrap gap-3">
+                            <label class="inline-flex items-center gap-2 text-sm cursor-pointer bg-white border border-gray-300 px-3.5 py-2 rounded-xl has-[:checked]:border-psu has-[:checked]:bg-psu-soft">
+                                <input type="radio" name="attend-${i}" value="yes" ${saved.attend === "yes" ? "checked" : ""} onchange="toggleAttendFields(${i}, true)" class="accent-psu">
+                                เข้าร่วมงานด้วยตนเอง
+                            </label>
+                            <label class="inline-flex items-center gap-2 text-sm cursor-pointer bg-white border border-gray-300 px-3.5 py-2 rounded-xl has-[:checked]:border-red-400 has-[:checked]:bg-red-50">
+                                <input type="radio" name="attend-${i}" value="no" ${saved.attend === "no" ? "checked" : ""} onchange="toggleAttendFields(${i}, false)" class="accent-red-600">
+                                ไม่สะดวกเข้าร่วมงาน
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Conditional Details -->
+                    <div id="attend-details-${i}" class="${saved.attend === "no" ? "hidden" : ""} space-y-3 pt-1">
+                        ${isOrg ? `
+                            <!-- Organization Representatives Form -->
+                            <div class="border border-psu/20 bg-psu-soft/30 rounded-xl p-4 space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="text-sm font-bold text-psu">รายชื่อผู้แทน/ทีมที่มารับรางวัล</h4>
+                                    <button type="button" onclick="addRepRow(${i})" class="text-xs font-medium bg-psu text-white px-3 py-1.5 rounded-lg hover:bg-psu-light transition-colors flex items-center gap-1">
+                                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> เพิ่มผู้แทน
+                                    </button>
+                                </div>
+                                <div id="rep-rows-${i}" class="space-y-2.5">
+                                    ${(saved.representatives || []).map((rep, rIdx) => renderRepRowHtml(i, rIdx, rep)).join("")}
+                                </div>
+                            </div>
+                        ` : `
+                            <!-- Individual Food Selection -->
+                            <div>
+                                <label class="text-sm font-semibold text-gray-800 block mb-1.5">ประเภทอาหารที่สะดวก:</label>
+                                <select id="rsvp-food-${i}" class="w-full sm:w-64 text-sm border border-gray-300 rounded-xl px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-psu">
+                                    <option value="ทั่วไป" ${saved.food === "ทั่วไป" ? "selected" : ""}>อาหารทั่วไป</option>
+                                    <option value="ฮาลาล" ${saved.food === "ฮาลาล" ? "selected" : ""}>อาหารฮาลาล</option>
+                                    <option value="มังสวิรัติ" ${saved.food === "มังสวิรัติ" ? "selected" : ""}>อาหารมังสวิรัติ</option>
+                                </select>
+                            </div>
+                        `}
+                    </div>
+                </div>`;
+            }).join("");
+
+            lucide.createIcons();
+        }
+
+        function renderRepRowHtml(awardIdx, repIdx, rep) {
+            return `
+            <div class="rep-row grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white p-2.5 rounded-lg border border-gray-200">
+                <input type="text" placeholder="คำนำหน้า" value="${rep.prefix || ""}" class="rep-prefix sm:col-span-2 text-xs px-2.5 py-2 border border-gray-300 rounded-lg focus:ring-1 focus:ring-psu outline-none">
+                <input type="text" placeholder="ชื่อ-นามสกุล" value="${rep.fullName || ""}" class="rep-name sm:col-span-4 text-xs px-2.5 py-2 border border-gray-300 rounded-lg focus:ring-1 focus:ring-psu outline-none">
+                <input type="text" placeholder="ตำแหน่ง" value="${rep.role || ""}" class="rep-role sm:col-span-3 text-xs px-2.5 py-2 border border-gray-300 rounded-lg focus:ring-1 focus:ring-psu outline-none">
+                <select class="rep-food sm:col-span-2 text-xs px-2 py-2 border border-gray-300 rounded-lg bg-white outline-none">
+                    <option value="ทั่วไป" ${rep.food === "ทั่วไป" ? "selected" : ""}>ทั่วไป</option>
+                    <option value="ฮาลาล" ${rep.food === "ฮาลาล" ? "selected" : ""}>ฮาลาล</option>
+                    <option value="มังสวิรัติ" ${rep.food === "มังสวิรัติ" ? "selected" : ""}>มังสวิรัติ</option>
+                </select>
+                <button type="button" onclick="this.closest('.rep-row').remove()" class="sm:col-span-1 text-red-500 hover:bg-red-50 p-2 rounded-lg flex justify-center" title="ลบแถว">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+            </div>`;
+        }
+
+        function addRepRow(awardIdx) {
+            const container = document.getElementById(`rep-rows-${awardIdx}`);
+            const div = document.createElement("div");
+            div.innerHTML = renderRepRowHtml(awardIdx, container.children.length, { food: "ทั่วไป" });
+            container.appendChild(div.firstElementChild);
+            lucide.createIcons();
+        }
+
+        function toggleAttendFields(idx, show) {
+            const el = document.getElementById(`attend-details-${idx}`);
+            if (show) el.classList.remove("hidden");
+            else el.classList.add("hidden");
+        }
+
+        async function submitAllRSVP() {
+            const submissions = [];
+            currentRsvpMatches.forEach((m, i) => {
+                const attend = document.querySelector(`input[name="attend-${i}"]:checked`)?.value || "yes";
+                const correction = document.getElementById(`rsvp-corr-${i}`)?.value.trim() || "";
+                const record = {
+                    sheet: m.sheet,
+                    email: currentRsvpEmail,
+                    type: m.type,
+                    attend,
+                    correction,
+                    food: "ทั่วไป",
+                    representatives: [],
+                    timestamp: new Date().toISOString()
+                };
+
+                if (m.type === "หน่วยงาน" && attend === "yes") {
+                    const rowEls = document.querySelectorAll(`#rep-rows-${i} .rep-row`);
+                    rowEls.forEach(el => {
+                        const fullName = el.querySelector(".rep-name").value.trim();
+                        if (fullName) {
+                            record.representatives.push({
+                                prefix: el.querySelector(".rep-prefix").value.trim(),
+                                fullName,
+                                role: el.querySelector(".rep-role").value.trim(),
+                                food: el.querySelector(".rep-food").value
+                            });
+                        }
+                    });
+                } else if (attend === "yes") {
+                    record.food = document.getElementById(`rsvp-food-${i}`)?.value || "ทั่วไป";
+                }
+
+                dbRSVPs[`${m.sheet}__${currentRsvpEmail}`] = record;
+                submissions.push(record);
+            });
+
+            await apiPost({ action: "submitRSVP", submissions });
+            recalcAndRenderAll();
+            showModal("success", "บันทึกการยืนยันเข้าร่วมงานเรียบร้อยแล้ว", "ขอบคุณสำหรับการยืนยัน สถิติผู้มารับรางวัลและสรุปอาหารได้รับการอัปเดตในหน้าภาพรวม (Index Dashboard) แล้ว");
+        }
+
+        /**
+         * =====================================================================
+         * MODAL HELPER
+         * =====================================================================
+         */
+        function showModal(type, title, message, actions = null) {
+            const modal = document.getElementById("custom-modal");
+            const iconBox = document.getElementById("modal-icon");
+            document.getElementById("modal-title").textContent = title;
+            document.getElementById("modal-message").textContent = message;
+
+            if (type === "success") {
+                iconBox.className = "w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0";
+                iconBox.innerHTML = `<i data-lucide="check-circle-2" class="w-5 h-5"></i>`;
+            } else if (type === "warning") {
+                iconBox.className = "w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0";
+                iconBox.innerHTML = `<i data-lucide="alert-triangle" class="w-5 h-5"></i>`;
+            } else {
+                iconBox.className = "w-10 h-10 rounded-xl bg-red-100 text-red-600 flex items-center justify-center shrink-0";
+                iconBox.innerHTML = `<i data-lucide="x-circle" class="w-5 h-5"></i>`;
+            }
+
+            const actionsBox = document.getElementById("modal-actions");
+            if (actions && actions.length) {
+                actionsBox.innerHTML = "";
+                actions.forEach(a => {
+                    const btn = document.createElement("button");
+                    btn.textContent = a.label;
+                    btn.className = `px-4 py-2 text-sm font-medium rounded-xl transition-colors ${a.class}`;
+                    btn.onclick = a.onClick;
+                    actionsBox.appendChild(btn);
+                });
+            } else {
+                actionsBox.innerHTML = `<button onclick="closeModal()" class="px-4 py-2 text-sm font-medium rounded-xl bg-psu hover:bg-psu-light text-white">ตกลง</button>`;
+            }
+
+            modal.classList.remove("hidden");
+            lucide.createIcons();
+        }
+
+        function closeModal() {
+            document.getElementById("custom-modal").classList.add("hidden");
+        }
+    </script>
+</body>
+</html>
