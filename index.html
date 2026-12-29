@@ -579,6 +579,18 @@
          * UI INITIALIZATION & NAVIGATION
          * =====================================================================
          */
+        function updateConnectionBadge() {
+            const badge = document.getElementById("connection-badge");
+            if (!badge) return;
+            if (!USE_MOCK && API_URL) {
+                badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200";
+                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> เชื่อมต่อ Google Sheets API`;
+            } else {
+                badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200";
+                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> โหมดจำลอง (Mock Data)`;
+            }
+        }
+
         window.onload = async function() {
             updateConnectionBadge();
             populateSheetSelects();
