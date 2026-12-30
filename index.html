@@ -93,7 +93,7 @@
             <h1 class="text-lg sm:text-xl font-bold text-psu leading-tight font-heading">
               Pride of PSU
             </h1>
-            <p class="text-xs text-gray-500">ระบบจัดการข้อมูลรางวัลและยืนยันการเข้ารับรางวัล งานคุณค่าสงขลานครินทร์ ประจำปี 2569</p>
+            <p class="text-xs text-gray-500">งานคุณค่าสงขลานครินทร์ ประจำปี 2569</p>
           </div>
         </div>
 
@@ -113,23 +113,27 @@
         </div>
       </div>
 
-      <!-- Main 4-Tab Navigation -->
-      <nav class="flex overflow-x-auto -mb-px gap-1 sm:gap-4" aria-label="Tabs">
+      <!-- Main 5-Tab Navigation -->
+      <nav class="flex overflow-x-auto -mb-px gap-1 sm:gap-3" aria-label="Tabs">
         <button onclick="switchTab('tab-dashboard')" id="btn-tab-dashboard" class="tab-active whitespace-nowrap py-3 px-3 sm:px-4 text-sm font-heading flex items-center gap-2 transition-colors">
           <i class="fa-solid fa-chart-pie"></i>
-          <span>1. Executive Dashboard & สรุปยอดผลิต</span>
+          <span>1. Executive Dashboard</span>
         </button>
         <button onclick="switchTab('tab-catalog')" id="btn-tab-catalog" class="tab-inactive whitespace-nowrap py-3 px-3 sm:px-4 text-sm font-heading flex items-center gap-2 transition-colors">
           <i class="fa-solid fa-layer-group"></i>
-          <span>2. คลังรางวัล นำเข้า Excel & ตั้งค่า</span>
+          <span>2. คลังรางวัล & ตั้งค่า</span>
+        </button>
+        <button onclick="switchTab('tab-import')" id="btn-tab-import" class="tab-inactive whitespace-nowrap py-3 px-3 sm:px-4 text-sm font-heading flex items-center gap-2 transition-colors">
+          <i class="fa-solid fa-file-import"></i>
+          <span>3. นำเข้า Excel</span>
         </button>
         <button onclick="switchTab('tab-sheet')" id="btn-tab-sheet" class="tab-inactive whitespace-nowrap py-3 px-3 sm:px-4 text-sm font-heading flex items-center gap-2 transition-colors">
           <i class="fa-solid fa-table-list"></i>
-          <span>3. ตารางรายรางวัล & ทำสูจิบัตร</span>
+          <span>4. ตารางรายรางวัล & สูจิบัตร</span>
         </button>
         <button onclick="switchTab('tab-rsvp')" id="btn-tab-rsvp" class="tab-inactive whitespace-nowrap py-3 px-3 sm:px-4 text-sm font-heading flex items-center gap-2 transition-colors">
           <i class="fa-solid fa-envelope-open-text"></i>
-          <span>4. หน้าผู้รับรางวัลยืนยันเข้าร่วมงาน (RSVP)</span>
+          <span>5. ยืนยันเข้าร่วมงาน (RSVP)</span>
         </button>
       </nav>
     </div>
@@ -139,167 +143,120 @@
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
     <!-- ========================================== -->
-    <!-- TAB 1: EXECUTIVE DASHBOARD & PRODUCTION    -->
+    <!-- TAB 1: EXECUTIVE DASHBOARD                 -->
     <!-- ========================================== -->
     <section id="tab-dashboard" class="space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 class="text-xl font-bold text-gray-900 font-heading">ภาพรวมผู้บริหารและสรุปยอดการผลิต</h2>
-          <p class="text-sm text-gray-500">อัปเดตตัวเลขแบบเรียลไทม์จากการนำเข้าข้อมูลและการตอบรับในระบบ RSVP</p>
+          <h2 class="text-xl font-bold text-gray-900 font-heading">Executive Dashboard & สรุปยอดผลิต</h2>
+          <p class="text-sm text-gray-500">ภาพรวมจำนวนรางวัล ผู้เข้ารับรางวัล ยอดผลิตของรางวัล และสถานะการยืนยันเข้าร่วมงาน</p>
         </div>
-        <button onclick="exportDashboardOverview()" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium shadow-sm transition-colors">
-          <i class="fa-solid fa-file-excel"></i>
-          <span>Export สรุปภาพรวม (Excel)</span>
+        <button onclick="renderDashboard()" class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 text-xs font-semibold text-gray-700 transition-colors">
+          <i class="fa-solid fa-rotate"></i>
+          <span>รีเฟรชข้อมูล</span>
         </button>
       </div>
 
       <!-- KPI Cards -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="kpi-cards-container">
-        <!-- Rendered by JS -->
-      </div>
+      <div id="dashboard-kpi-cards" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
 
-      <!-- Food Summary & Production Summary -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Food Summary -->
-        <div class="lg:col-span-5 bg-white border border-gray-200 rounded-2xl p-5 shadow-sm">
-          <div class="flex items-center justify-between mb-4">
-            <h3 class="text-base font-bold text-psu font-heading flex items-center gap-2">
-              <i class="fa-solid fa-utensils"></i>
-              <span>สรุปยอดอาหาร (รวมทุกกลุ่ม)</span>
-            </h3>
-            <span id="food-total-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-psu-50 text-psu">รวม 0 ที่</span>
-          </div>
-          <p class="text-xs text-gray-500 mb-4">นับรวมจาก: ผู้รับรางวัล + ผู้ติดตาม + ผู้แทนหน่วยงาน ที่ยืนยันเข้าร่วมงาน</p>
-          <div class="grid grid-cols-2 gap-3" id="food-summary-grid">
-            <!-- Rendered by JS -->
-          </div>
+      <!-- Production Summary & RSVP Summary -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm">
+          <h3 class="text-base font-bold text-psu font-heading mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-boxes-stacked"></i>
+            <span>สรุปยอดผลิตของรางวัล (ส่วนกลาง vs ทำเอง)</span>
+          </h3>
+          <div id="dashboard-production-list" class="space-y-2.5 text-sm"></div>
         </div>
 
-        <!-- Production Summary -->
-        <div class="lg:col-span-7 bg-white border border-gray-200 rounded-2xl p-5 shadow-sm">
-          <div class="flex items-center justify-between mb-4">
-            <h3 class="text-base font-bold text-psu font-heading flex items-center gap-2">
-              <i class="fa-solid fa-boxes-stacked"></i>
-              <span>สรุปยอดการผลิตของรางวัล (Production Summary)</span>
-            </h3>
-            <span class="text-xs text-gray-500">คำนวณจากจำนวนผู้รับจริงทุกรางวัล</span>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <!-- Central Production -->
-            <div class="bg-psu-50/70 border border-psu-100 rounded-xl p-4">
-              <div class="text-xs font-bold text-psu uppercase tracking-wide mb-3 flex items-center gap-1.5">
-                <i class="fa-solid fa-building-columns"></i>
-                ยอดที่ฝ่ายข้อมูลฯ (ส่วนกลาง) ต้องผลิต
-              </div>
-              <ul id="prod-central-list" class="space-y-2 text-sm"></ul>
-            </div>
-            <!-- Self / Department Production -->
-            <div class="bg-gray-50 border border-gray-200 rounded-xl p-4">
-              <div class="text-xs font-bold text-gray-700 uppercase tracking-wide mb-3 flex items-center gap-1.5">
-                <i class="fa-solid fa-handshake"></i>
-                ยอดของรางวัลที่หน่วยงานทำเอง/เตรียมเอง
-              </div>
-              <ul id="prod-self-list" class="space-y-2 text-sm"></ul>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Registration Desk Table Toggle -->
-      <div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
-        <div class="p-4 sm:p-5 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div>
-            <h3 class="text-base font-bold text-gray-900 font-heading">ตารางสำหรับฝ่ายลงทะเบียน</h3>
-            <p class="text-xs text-gray-500">สลับดูภาพรวมรายรางวัล หรือรายชื่อผู้ตอบรับทั้งหมดสำหรับจัดจุดลงทะเบียนหน้างาน</p>
-          </div>
-          <div class="flex items-center gap-2 bg-gray-100 p-1 rounded-xl w-fit">
-            <button onclick="setDashboardView('summary')" id="dash-view-summary" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-psu shadow-sm transition-all">สรุปภาพรวมรายรางวัล</button>
-            <button onclick="setDashboardView('registration')" id="dash-view-registration" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-gray-600 hover:text-psu transition-all">รายชื่อผู้ตอบรับ (แยกตามรางวัล)</button>
-          </div>
-        </div>
-
-        <div id="dashboard-table-container" class="overflow-x-auto">
-          <!-- Rendered by JS -->
+        <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm">
+          <h3 class="text-base font-bold text-psu font-heading mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-utensils"></i>
+            <span>สรุปสถานะ RSVP & ประเภทอาหาร</span>
+          </h3>
+          <div id="dashboard-rsvp-summary" class="space-y-3 text-sm"></div>
         </div>
       </div>
     </section>
 
     <!-- ========================================== -->
-    <!-- TAB 2: AWARD CATALOG & EXCEL IMPORT        -->
+    <!-- TAB 2: AWARD CATALOG (FULL WIDTH COMPACT)  -->
     <!-- ========================================== -->
-    <section id="tab-catalog" class="hidden space-y-6">
+    <section id="tab-catalog" class="hidden space-y-5">
       <!-- Permission Notice Banner -->
       <div id="catalog-permission-banner" class="hidden bg-amber-50 border border-amber-200 text-amber-800 px-4 py-3 rounded-xl text-sm flex items-center gap-2">
         <i class="fa-solid fa-lock"></i>
         <span>คุณกำลังใช้งานในมุมมองผู้ประสานงานรางวัล สามารถแก้ไขได้เฉพาะรางวัลที่คุณดูแลเท่านั้น (แต่ดูและ Export ข้อมูลทั้งหมดได้)</span>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Left: Master Award Catalog -->
-        <div class="lg:col-span-7 space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-            <div>
-              <h2 class="text-xl font-bold text-gray-900 font-heading">คลังชื่อรางวัลประจำปี (Master Catalog)</h2>
-              <p class="text-sm text-gray-500">จัดเรียงลำดับรหัส เปิด/ปิดสิทธิ์ขึ้นเวที ตั้งค่าของรางวัล และกำหนดผู้ประสานงาน</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button onclick="openUsersModal()" class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg border border-psu text-psu hover:bg-psu-50 text-sm font-medium transition-colors">
-                <i class="fa-solid fa-users-gear"></i>
-                <span>จัดการผู้เกี่ยวข้อง</span>
-              </button>
-              <button onclick="openAwardModal()" id="btn-add-award" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-psu hover:bg-psu-light text-white text-sm font-medium shadow-sm transition-colors">
-                <i class="fa-solid fa-plus"></i>
-                <span>เพิ่มรางวัลใหม่ประจำปี</span>
-              </button>
-            </div>
+      <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-gray-900 font-heading">คลังชื่อรางวัลประจำปี (Master Catalog)</h2>
+            <p class="text-sm text-gray-500">จัดเรียงลำดับรหัส เปิด/ปิดสิทธิ์ขึ้นเวที ตั้งค่าของรางวัล และกำหนดผู้ประสานงาน</p>
           </div>
-
-          <div id="award-catalog-list" class="space-y-3">
-            <!-- Rendered by JS -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="openUsersModal()" class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg border border-psu text-psu hover:bg-psu-50 text-sm font-medium transition-colors">
+              <i class="fa-solid fa-users-gear"></i>
+              <span>จัดการผู้เกี่ยวข้อง</span>
+            </button>
+            <button onclick="openAwardModal()" id="btn-add-award" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-psu hover:bg-psu-light text-white text-sm font-medium shadow-sm transition-colors">
+              <i class="fa-solid fa-plus"></i>
+              <span>เพิ่มรางวัลใหม่ประจำปี</span>
+            </button>
           </div>
         </div>
 
-        <!-- Right: Import-First Excel Panel -->
-        <div class="lg:col-span-5">
-          <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm sticky top-24 space-y-4">
-            <div>
-              <h3 class="text-base font-bold text-psu font-heading flex items-center gap-2">
-                <i class="fa-solid fa-file-import"></i>
-                <span>นำเข้าไฟล์ Excel / CSV (Import-First)</span>
-              </h3>
-              <p class="text-xs text-gray-500 mt-0.5">เลือกชื่อรางวัลจากคลังก่อน แล้วอัปโหลดไฟล์เพื่อตรวจสอบและทำความสะอาดข้อมูลก่อนบันทึก</p>
-            </div>
+        <div id="award-catalog-list" class="space-y-2">
+          <!-- Rendered by JS (Compact 2-line cards) -->
+        </div>
+      </div>
+    </section>
 
-            <div>
-              <label class="block text-xs font-semibold text-gray-700 mb-1.5">1. เลือกรางวัลปลายทาง</label>
-              <select id="import-award-select" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-xs font-medium text-psu focus:ring-2 focus:ring-psu outline-none">
-                <!-- Populated by JS -->
-              </select>
-            </div>
+    <!-- ========================================== -->
+    <!-- TAB 3: EXCEL / CSV IMPORT (SEPARATE TAB)   -->
+    <!-- ========================================== -->
+    <section id="tab-import" class="hidden space-y-6">
+      <div class="max-w-3xl mx-auto bg-white border border-gray-200 rounded-2xl p-6 shadow-sm space-y-5">
+        <div>
+          <h2 class="text-xl font-bold text-psu font-heading flex items-center gap-2">
+            <i class="fa-solid fa-file-import"></i>
+            <span>นำเข้าไฟล์ Excel / CSV (Import-First)</span>
+          </h2>
+          <p class="text-sm text-gray-500 mt-1">เลือกชื่อรางวัลจากคลังก่อน แล้วอัปโหลดไฟล์เพื่อตรวจสอบและทำความสะอาดข้อมูลก่อนบันทึกลง Google Sheets</p>
+        </div>
 
-            <div>
-              <label class="block text-xs font-semibold text-gray-700 mb-1.5">2. อัปโหลดไฟล์ Excel (.xlsx, .xls, .csv)</label>
-              <label class="flex flex-col items-center justify-center border-2 border-dashed border-gray-300 hover:border-psu rounded-xl p-5 cursor-pointer bg-gray-50/60 hover:bg-psu-50/30 transition-colors">
-                <i class="fa-solid fa-cloud-arrow-up text-2xl text-psu mb-2"></i>
-                <span class="text-xs font-semibold text-gray-700">คลิกเพื่อเลือกไฟล์ หรือลากไฟล์มาวาง</span>
-                <span class="text-[11px] text-gray-400 mt-0.5">รองรับ .xlsx, .xls, .csv</span>
-                <input type="file" id="excel-file-input" accept=".xlsx,.xls,.csv" onchange="handleExcelUpload(event)" class="hidden">
-              </label>
-            </div>
+        <div class="grid grid-cols-1 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1.5">1. เลือกรางวัลปลายทาง</label>
+            <select id="import-award-select" class="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm font-medium text-psu focus:ring-2 focus:ring-psu outline-none">
+              <!-- Populated by JS -->
+            </select>
+          </div>
 
-            <div class="flex gap-2">
-              <button type="button" onclick="loadSampleImportData()" class="flex-1 px-3 py-2 rounded-xl border border-psu text-psu hover:bg-psu-50 text-xs font-semibold transition-colors">
-                <i class="fa-solid fa-flask mr-1"></i>จำลองข้อมูลนำเข้า (มีคำผิดกฎ)
-              </button>
-              <button type="button" onclick="downloadImportTemplate()" class="px-3 py-2 rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-50 text-xs font-semibold transition-colors">
-                <i class="fa-solid fa-download mr-1"></i>เทมเพลต
-              </button>
-            </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1.5">2. อัปโหลดไฟล์ Excel (.xlsx, .xls, .csv)</label>
+            <label class="flex flex-col items-center justify-center border-2 border-dashed border-gray-300 hover:border-psu rounded-xl p-8 cursor-pointer bg-gray-50/60 hover:bg-psu-50/30 transition-colors">
+              <i class="fa-solid fa-cloud-arrow-up text-3xl text-psu mb-2"></i>
+              <span class="text-sm font-semibold text-gray-700">คลิกเพื่อเลือกไฟล์ หรือลากไฟล์มาวาง</span>
+              <span class="text-xs text-gray-400 mt-1">รองรับ .xlsx, .xls, .csv</span>
+              <input type="file" id="excel-file-input" accept=".xlsx,.xls,.csv" onchange="handleExcelUpload(event)" class="hidden">
+            </label>
+          </div>
 
-            <div class="bg-gray-50 border border-gray-200 rounded-xl p-3 text-[11px] text-gray-600 leading-relaxed">
-              <div class="font-bold text-gray-700 mb-1">คอลัมน์หลักด้านซ้ายสุด:</div>
-              ประเภทผู้รับ (บุคคล/หน่วยงาน), คำนำหน้า, ตำแหน่งทางวิชาการ, ชื่อ (หรือชื่อหน่วยงาน), สกุล, สังกัด, อีเมล, ชื่อรางวัล, รางวัลที่ได้รับ
-            </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="loadSampleImportData()" class="flex-1 min-w-[200px] px-4 py-2.5 rounded-xl border border-psu text-psu hover:bg-psu-50 text-xs font-semibold transition-colors">
+              <i class="fa-solid fa-flask mr-1.5"></i>จำลองข้อมูลนำเข้า (มีคำผิดกฎ)
+            </button>
+            <button type="button" onclick="downloadImportTemplate()" class="px-4 py-2.5 rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-50 text-xs font-semibold transition-colors">
+              <i class="fa-solid fa-download mr-1.5"></i>ดาวน์โหลดเทมเพลต Excel
+            </button>
+          </div>
+
+          <div class="bg-gray-50 border border-gray-200 rounded-xl p-3.5 text-xs text-gray-600 leading-relaxed">
+            <div class="font-bold text-gray-700 mb-1">คอลัมน์หลักด้านซ้ายสุดที่รองรับ:</div>
+            ประเภทผู้รับ (บุคคล/หน่วยงาน), คำนำหน้า, ตำแหน่งทางวิชาการ, ชื่อ (หรือชื่อหน่วยงาน), สกุล, สังกัด, อีเมล, ชื่อรางวัล, รางวัลที่ได้รับ
           </div>
         </div>
       </div>
@@ -337,7 +294,7 @@
     </section>
 
     <!-- ========================================== -->
-    <!-- TAB 3: SHEET VIEW & GRAPHIC EXPORT         -->
+    <!-- TAB 4: SHEET VIEW & GRAPHIC EXPORT         -->
     <!-- ========================================== -->
     <section id="tab-sheet" class="hidden space-y-5">
       <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 shadow-sm">
@@ -1099,15 +1056,124 @@
       renderSheetView();
     }
 
+    // ==========================================
+    // TAB 1: EXECUTIVE DASHBOARD
+    // ==========================================
+    function renderDashboard() {
+      const kpiEl = document.getElementById('dashboard-kpi-cards');
+      const prodEl = document.getElementById('dashboard-production-list');
+      const rsvpEl = document.getElementById('dashboard-rsvp-summary');
+      if (!kpiEl || !prodEl || !rsvpEl) return;
+
+      const totalAwards = state.awards.length;
+      const totalRecipients = state.recipients.length;
+      const onStageAwardIds = new Set(state.awards.filter(a => a.onStage).map(a => a.id));
+      const onStageRecipients = state.recipients.filter(r => onStageAwardIds.has(r.awardId));
+
+      let attending = 0;
+      let declined = 0;
+      let pending = 0;
+      const foodCounts = {};
+
+      onStageRecipients.forEach(r => {
+        const resp = state.rsvpMap[r.id];
+        if (!resp || !resp.status) {
+          pending++;
+        } else if (resp.status === 'เข้าร่วมงาน') {
+          attending++;
+          if (resp.food) foodCounts[resp.food] = (foodCounts[resp.food] || 0) + 1;
+        } else {
+          declined++;
+        }
+      });
+
+      kpiEl.innerHTML = `
+        <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+          <div class="text-xs font-medium text-gray-500">จำนวนหมวดรางวัล</div>
+          <div class="text-2xl font-bold text-psu font-heading mt-1">${totalAwards}</div>
+          <div class="text-[11px] text-gray-400 mt-0.5">ขึ้นรับบนเวที ${onStageAwardIds.size} รางวัล</div>
+        </div>
+        <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+          <div class="text-xs font-medium text-gray-500">รายการผู้รับทั้งหมด</div>
+          <div class="text-2xl font-bold text-gray-900 font-heading mt-1">${totalRecipients}</div>
+          <div class="text-[11px] text-gray-400 mt-0.5">มีสิทธิ์ขึ้นเวที ${onStageRecipients.length} รายการ</div>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 shadow-sm">
+          <div class="text-xs font-medium text-emerald-700">ยืนยันเข้าร่วมงาน</div>
+          <div class="text-2xl font-bold text-emerald-700 font-heading mt-1">${attending}</div>
+          <div class="text-[11px] text-emerald-600 mt-0.5">ไม่เข้าร่วม ${declined} รายการ</div>
+        </div>
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 shadow-sm">
+          <div class="text-xs font-medium text-amber-700">รอการตอบรับ (RSVP)</div>
+          <div class="text-2xl font-bold text-amber-700 font-heading mt-1">${pending}</div>
+          <div class="text-[11px] text-amber-600 mt-0.5">จากทั้งหมด ${onStageRecipients.length} รายการ</div>
+        </div>
+      `;
+
+      // สรุปยอดผลิตของรางวัล
+      const prodMap = {};
+      state.awards.forEach(a => {
+        const count = state.recipients.filter(r => r.awardId === a.id).length;
+        (a.items || []).forEach(item => {
+          const key = item.name;
+          if (!prodMap[key]) prodMap[key] = { central: 0, self: 0 };
+          if (item.owner === 'ส่วนกลางผลิต') prodMap[key].central += count;
+          else prodMap[key].self += count;
+        });
+      });
+
+      const prodEntries = Object.entries(prodMap);
+      prodEl.innerHTML = prodEntries.length ? prodEntries.map(([name, counts]) => `
+        <div class="flex items-center justify-between border border-gray-100 rounded-xl px-3.5 py-2.5 bg-gray-50/70">
+          <span class="font-semibold text-gray-800">${name}</span>
+          <div class="flex items-center gap-2 text-xs">
+            <span class="px-2 py-0.5 rounded-full bg-psu-50 text-psu border border-psu-100 font-medium">ส่วนกลาง: ${counts.central}</span>
+            <span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 border border-gray-200 font-medium">ทำเอง: ${counts.self}</span>
+          </div>
+        </div>
+      `).join('') : '<div class="text-center text-gray-400 text-xs py-6">ยังไม่มีข้อมูลของรางวัล</div>';
+
+      // สรุปอาหาร & RSVP
+      const foodEntries = Object.entries(foodCounts);
+      rsvpEl.innerHTML = `
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-2.5">
+            <div class="text-lg font-bold text-emerald-700">${attending}</div>
+            <div class="text-[11px] text-emerald-600">เข้าร่วม</div>
+          </div>
+          <div class="bg-red-50 border border-red-100 rounded-xl p-2.5">
+            <div class="text-lg font-bold text-red-700">${declined}</div>
+            <div class="text-[11px] text-red-600">ไม่เข้าร่วม</div>
+          </div>
+          <div class="bg-amber-50 border border-amber-100 rounded-xl p-2.5">
+            <div class="text-lg font-bold text-amber-700">${pending}</div>
+            <div class="text-[11px] text-amber-600">ยังไม่ตอบ</div>
+          </div>
+        </div>
+        <div class="pt-2 border-t border-gray-100">
+          <div class="text-xs font-bold text-gray-600 mb-2">ยอดอาหาร (เฉพาะผู้ที่ตอบเข้าร่วมงาน)</div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            ${foodEntries.length ? foodEntries.map(([food, cnt]) => `
+              <div class="flex items-center justify-between bg-gray-50 border border-gray-100 rounded-lg px-3 py-2">
+                <span class="text-gray-700">${food}</span>
+                <span class="font-bold text-psu">${cnt}</span>
+              </div>
+            `).join('') : '<div class="col-span-2 text-center text-gray-400 py-3">ยังไม่มีข้อมูลการเลือกอาหาร</div>'}
+          </div>
+        </div>
+      `;
+    }
+
     // Navigation & Role Switcher
     function switchTab(tabId) {
-      ['tab-dashboard', 'tab-catalog', 'tab-sheet', 'tab-rsvp'].forEach(id => {
+      ['tab-dashboard', 'tab-catalog', 'tab-import', 'tab-sheet', 'tab-rsvp'].forEach(id => {
         document.getElementById(id).classList.add('hidden');
         const btn = document.getElementById('btn-' + id);
-        btn.className = 'tab-inactive whitespace-nowrap py-3 px-3 sm:px-4 text-sm font-heading flex items-center gap-2 transition-colors';
+        if (btn) btn.className = 'tab-inactive whitespace-nowrap py-3 px-3 sm:px-4 text-sm font-heading flex items-center gap-2 transition-colors';
       });
       document.getElementById(tabId).classList.remove('hidden');
-      document.getElementById('btn-' + tabId).className = 'tab-active whitespace-nowrap py-3 px-3 sm:px-4 text-sm font-heading flex items-center gap-2 transition-colors';
+      const activeBtn = document.getElementById('btn-' + tabId);
+      if (activeBtn) activeBtn.className = 'tab-active whitespace-nowrap py-3 px-3 sm:px-4 text-sm font-heading flex items-center gap-2 transition-colors';
       if (tabId === 'tab-dashboard') renderDashboard();
       if (tabId === 'tab-sheet') renderSheetView();
     }
@@ -1138,265 +1204,7 @@
     }
 
     // ==========================================
-    // TAB 1: DASHBOARD LOGIC
-    // ==========================================
-    function renderDashboard() {
-      const totalAwards = state.awards.length;
-      const onstageAwards = state.awards.filter(a => a.onStage).length;
-      const totalRecipients = state.recipients.length;
-
-      // Unique recipients by email
-      const emailCounts = {};
-      state.recipients.forEach(r => {
-        const key = (r.email || r.id).toLowerCase();
-        emailCounts[key] = (emailCounts[key] || 0) + 1;
-      });
-      const uniqueCount = Object.keys(emailCounts).length;
-      const multiAwardPeople = Object.values(emailCounts).filter(c => c > 1).length;
-
-      // Status counts (based on all recipients)
-      let joined = 0, declined = 0, pending = 0;
-      const foodCounts = { 'ทั่วไป (ไทย)': 0, 'ฮาลาล': 0, 'มังสวิรัติ': 0, 'เจ': 0 };
-
-      // For counting unique individual meals (don't double-count same person receiving 2 awards)
-      const countedPersonFood = new Set();
-
-      state.recipients.forEach(r => {
-        const rsvp = state.rsvpMap[r.id];
-        if (!rsvp || !rsvp.status) {
-          pending++;
-        } else if (rsvp.status === 'เข้าร่วมงาน') {
-          joined++;
-          if (r.recipientType === 'หน่วยงาน') {
-            (rsvp.delegates || []).forEach(d => {
-              if (foodCounts[d.food] !== undefined) foodCounts[d.food]++;
-            });
-          } else {
-            const pKey = (r.email || r.id).toLowerCase();
-            if (!countedPersonFood.has(pKey)) {
-              countedPersonFood.add(pKey);
-              if (foodCounts[rsvp.food] !== undefined) foodCounts[rsvp.food]++;
-            }
-            (rsvp.companions || []).forEach(c => {
-              if (foodCounts[c.food] !== undefined) foodCounts[c.food]++;
-            });
-          }
-        } else {
-          declined++;
-        }
-      });
-
-      // KPI Cards
-      document.getElementById('kpi-cards-container').innerHTML = `
-        <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
-          <div class="text-xs font-semibold text-gray-500 mb-1">ประเภทรางวัลทั้งหมด / ขึ้นรับบนเวที</div>
-          <div class="flex items-baseline gap-2">
-            <span class="text-3xl font-bold text-psu font-heading">${totalAwards}</span>
-            <span class="text-sm text-gray-500">/ ${onstageAwards} รางวัลขึ้นเวที</span>
-          </div>
-        </div>
-        <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
-          <div class="text-xs font-semibold text-gray-500 mb-1">ผู้รับทั้งหมด / ผู้รับจริง (ไม่ซ้ำคน)</div>
-          <div class="flex items-baseline gap-2">
-            <span class="text-3xl font-bold text-psu font-heading">${totalRecipients}</span>
-            <span class="text-sm text-gray-500">/ ${uniqueCount} คน</span>
-          </div>
-          <div class="text-[11px] text-amber-600 font-medium mt-1">รับมากกว่า 1 รางวัล จำนวน ${multiAwardPeople} คน</div>
-        </div>
-        <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm sm:col-span-2">
-          <div class="text-xs font-semibold text-gray-500 mb-2">สรุปสถานะการตอบรับ (รายการรางวัล)</div>
-          <div class="grid grid-cols-3 gap-2 text-center">
-            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2">
-              <div class="text-xl font-bold text-emerald-700 font-heading">${joined}</div>
-              <div class="text-[11px] text-emerald-700 font-medium">เข้าร่วมงาน</div>
-            </div>
-            <div class="bg-red-50 border border-red-200 rounded-xl p-2">
-              <div class="text-xl font-bold text-red-700 font-heading">${declined}</div>
-              <div class="text-[11px] text-red-700 font-medium">ไม่เข้าร่วม</div>
-            </div>
-            <div class="bg-gray-100 border border-gray-200 rounded-xl p-2">
-              <div class="text-xl font-bold text-gray-700 font-heading">${pending}</div>
-              <div class="text-[11px] text-gray-600 font-medium">ยังไม่ตอบ</div>
-            </div>
-          </div>
-        </div>
-      `;
-
-      // Food Summary
-      const totalFood = Object.values(foodCounts).reduce((a, b) => a + b, 0);
-      document.getElementById('food-total-badge').textContent = `รวม ${totalFood} ที่`;
-      const foodStyles = {
-        'ทั่วไป (ไทย)': 'bg-blue-50 text-blue-800 border-blue-200',
-        'ฮาลาล': 'bg-emerald-50 text-emerald-800 border-emerald-200',
-        'มังสวิรัติ': 'bg-lime-50 text-lime-800 border-lime-200',
-        'เจ': 'bg-amber-50 text-amber-800 border-amber-200'
-      };
-      document.getElementById('food-summary-grid').innerHTML = FOOD_OPTIONS.map(opt => `
-        <div class="border rounded-xl p-3 flex items-center justify-between ${foodStyles[opt]}">
-          <span class="text-xs font-semibold">${opt}</span>
-          <span class="text-xl font-bold font-heading">${foodCounts[opt]}</span>
-        </div>
-      `).join('');
-
-      // Production Summary
-      const centralMap = {};
-      const selfMap = {};
-      state.awards.forEach(award => {
-        const count = state.recipients.filter(r => r.awardId === award.id).length;
-        (award.items || []).forEach(item => {
-          if (item.owner === 'ส่วนกลางผลิต') {
-            centralMap[item.name] = (centralMap[item.name] || 0) + count;
-          } else {
-            selfMap[item.name] = (selfMap[item.name] || 0) + count;
-          }
-        });
-      });
-
-      const renderProdList = (map) => {
-        const entries = Object.entries(map);
-        if (!entries.length) return `<li class="text-xs text-gray-400">ไม่มีรายการ</li>`;
-        return entries.map(([k, v]) => `
-          <li class="flex items-center justify-between border-b border-gray-200/60 pb-1.5 last:border-0 last:pb-0">
-            <span class="text-gray-700">${k}</span>
-            <span class="font-bold text-psu font-heading">${v} ชิ้น</span>
-          </li>
-        `).join('');
-      };
-      document.getElementById('prod-central-list').innerHTML = renderProdList(centralMap);
-      document.getElementById('prod-self-list').innerHTML = renderProdList(selfMap);
-
-      renderDashboardTable();
-    }
-
-    function setDashboardView(view) {
-      state.dashboardView = view;
-      document.getElementById('dash-view-summary').className = view === 'summary'
-        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-psu shadow-sm transition-all'
-        : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-gray-600 hover:text-psu transition-all';
-      document.getElementById('dash-view-registration').className = view === 'registration'
-        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-psu shadow-sm transition-all'
-        : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-gray-600 hover:text-psu transition-all';
-      renderDashboardTable();
-    }
-
-    function renderDashboardTable() {
-      const container = document.getElementById('dashboard-table-container');
-      if (state.dashboardView === 'summary') {
-        const rows = state.awards.map(a => {
-          const recs = state.recipients.filter(r => r.awardId === a.id);
-          const j = recs.filter(r => state.rsvpMap[r.id]?.status === 'เข้าร่วมงาน').length;
-          const d = recs.filter(r => state.rsvpMap[r.id]?.status === 'ไม่เข้าร่วม').length;
-          const p = recs.length - j - d;
-          const itemsStr = (a.items || []).map(i => `<span class="inline-block px-1.5 py-0.5 rounded bg-gray-100 text-gray-700 text-[10px] mr-1 mb-1">${i.name} (${i.owner === 'ส่วนกลางผลิต' ? 'ส่วนกลาง' : 'ทำเอง'})</span>`).join('');
-          return `
-            <tr class="border-b border-gray-100 hover:bg-gray-50">
-              <td class="p-3 font-bold text-psu whitespace-nowrap">${a.code}</td>
-              <td class="p-3 font-medium text-gray-900 min-w-[200px]">
-                ${a.name}
-                ${a.onStage ? '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-psu-50 text-psu">ขึ้นเวที</span>' : '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-gray-100 text-gray-500">ไม่ขึ้นเวที</span>'}
-              </td>
-              <td class="p-3 text-gray-600 whitespace-nowrap">${a.coordinator.name}</td>
-              <td class="p-3 text-center font-bold">${recs.length}</td>
-              <td class="p-3 text-center whitespace-nowrap">
-                <span class="text-emerald-700 font-semibold">${j}</span> /
-                <span class="text-red-600 font-semibold">${d}</span> /
-                <span class="text-gray-500 font-semibold">${p}</span>
-              </td>
-              <td class="p-3">${itemsStr}</td>
-            </tr>
-          `;
-        }).join('');
-
-        container.innerHTML = `
-          <table class="w-full text-left border-collapse text-xs">
-            <thead class="bg-gray-50 text-gray-600 border-b border-gray-200">
-              <tr>
-                <th class="p-3 font-semibold">รหัส</th>
-                <th class="p-3 font-semibold">ชื่อรางวัล</th>
-                <th class="p-3 font-semibold">ผู้ประสานงาน</th>
-                <th class="p-3 font-semibold text-center">ทั้งหมด</th>
-                <th class="p-3 font-semibold text-center">เข้าร่วม / ไม่เข้า / ยังไม่ตอบ</th>
-                <th class="p-3 font-semibold">ลักษณะรางวัล</th>
-              </tr>
-            </thead>
-            <tbody>${rows}</tbody>
-          </table>
-        `;
-      } else {
-        const rows = state.recipients.map((r, idx) => {
-          const award = state.awards.find(a => a.id === r.awardId);
-          const rsvp = state.rsvpMap[r.id];
-          const status = rsvp?.status || 'ยังไม่ตอบ';
-          const statusBadge = status === 'เข้าร่วมงาน' ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-            : status === 'ไม่เข้าร่วม' ? 'bg-red-50 text-red-700 border-red-200'
-            : 'bg-gray-100 text-gray-600 border-gray-200';
-          const food = r.recipientType === 'หน่วยงาน'
-            ? (rsvp?.delegates || []).map(d => `${d.name} (${d.food})`).join(', ') || '-'
-            : (rsvp?.food || '-');
-          return `
-            <tr class="border-b border-gray-100 hover:bg-gray-50">
-              <td class="p-3 text-gray-500">${idx + 1}</td>
-              <td class="p-3 font-semibold text-psu whitespace-nowrap">${award?.code || '-'}</td>
-              <td class="p-3 whitespace-nowrap">${[r.prefix, r.academicTitle].filter(Boolean).join(' ') || '-'}</td>
-              <td class="p-3 font-medium whitespace-nowrap">${r.firstName}</td>
-              <td class="p-3 whitespace-nowrap">${r.lastName || '-'}</td>
-              <td class="p-3">${r.faculty}</td>
-              <td class="p-3 whitespace-nowrap">${r.campus || '-'}</td>
-              <td class="p-3 whitespace-nowrap">${rsvp?.phone || r.phone || '-'}</td>
-              <td class="p-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full border text-[11px] font-medium ${statusBadge}">${status}</span></td>
-              <td class="p-3">${food}</td>
-            </tr>
-          `;
-        }).join('');
-
-        container.innerHTML = `
-          <table class="w-full text-left border-collapse text-xs">
-            <thead class="bg-gray-50 text-gray-600 border-b border-gray-200">
-              <tr>
-                <th class="p-3 font-semibold">ลำดับ</th>
-                <th class="p-3 font-semibold">รหัสรางวัล</th>
-                <th class="p-3 font-semibold">คำนำหน้า/ตำแหน่ง</th>
-                <th class="p-3 font-semibold">ชื่อ/หน่วยงาน</th>
-                <th class="p-3 font-semibold">นามสกุล</th>
-                <th class="p-3 font-semibold">คณะ/สังกัด</th>
-                <th class="p-3 font-semibold">วิทยาเขต</th>
-                <th class="p-3 font-semibold">โทรศัพท์</th>
-                <th class="p-3 font-semibold">สถานะตอบกลับ</th>
-                <th class="p-3 font-semibold">อาหาร</th>
-              </tr>
-            </thead>
-            <tbody>${rows}</tbody>
-          </table>
-        `;
-      }
-    }
-
-    function exportDashboardOverview() {
-      const data = state.awards.map(a => {
-        const recs = state.recipients.filter(r => r.awardId === a.id);
-        const j = recs.filter(r => state.rsvpMap[r.id]?.status === 'เข้าร่วมงาน').length;
-        const d = recs.filter(r => state.rsvpMap[r.id]?.status === 'ไม่เข้าร่วม').length;
-        return {
-          'รหัสลำดับ': a.code,
-          'ชื่อรางวัล': a.name,
-          'ขึ้นเวที': a.onStage ? 'ใช่' : 'ไม่',
-          'ผู้ประสานงาน': a.coordinator.name,
-          'จำนวนทั้งหมด': recs.length,
-          'เข้าร่วมงาน': j,
-          'ไม่เข้าร่วม': d,
-          'ยังไม่ตอบ': recs.length - j - d,
-          'ลักษณะรางวัล': (a.items || []).map(i => `${i.name}(${i.owner})`).join(', ')
-        };
-      });
-      const ws = XLSX.utils.json_to_sheet(data);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Dashboard_Summary');
-      XLSX.writeFile(wb, 'PSU_Value_Award_Summary_2569.xlsx');
-      showToast('ดาวน์โหลดไฟล์สรุปภาพรวมเรียบร้อยแล้ว');
-    }
-
-    // ==========================================
-    // TAB 2: AWARD CATALOG & EXCEL IMPORT
+    // TAB 2: AWARD CATALOG & COMPACT 2-LINE VIEW
     // ==========================================
     function renderCatalog() {
       const list = document.getElementById('award-catalog-list');
@@ -1404,40 +1212,46 @@
         const editable = canEditAward(a);
         const count = state.recipients.filter(r => r.awardId === a.id).length;
         const itemsHtml = (a.items || []).map(i =>
-          `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium ${i.owner === 'ส่วนกลางผลิต' ? 'bg-psu-50 text-psu border border-psu-100' : 'bg-gray-100 text-gray-700 border border-gray-200'}">${i.name} (${i.owner === 'ส่วนกลางผลิต' ? 'ส่วนกลาง' : 'ทำเอง'})</span>`
+          `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium ${i.owner === 'ส่วนกลางผลิต' ? 'bg-psu-50 text-psu border border-psu-100' : 'bg-gray-100 text-gray-600 border border-gray-200'}">${i.name} (${i.owner === 'ส่วนกลางผลิต' ? 'ส่วนกลาง' : 'ทำเอง'})</span>`
         ).join('');
 
         return `
-          <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm hover:border-psu/40 transition-colors">
-            <div class="flex items-start justify-between gap-3">
-              <div class="flex items-start gap-3">
-                <div class="flex flex-col items-center gap-1">
-                  <span class="px-2.5 py-1 rounded-lg bg-psu text-white font-bold text-xs font-heading">${a.code}</span>
-                  ${editable ? `
-                    <div class="flex gap-1 mt-0.5">
-                      <button onclick="moveAward(${idx}, -1)" ${idx === 0 ? 'disabled class="text-gray-300 text-[10px]"' : 'class="text-gray-500 hover:text-psu text-[10px]"'} title="เลื่อนขึ้น"><i class="fa-solid fa-chevron-up"></i></button>
-                      <button onclick="moveAward(${idx}, 1)" ${idx === state.awards.length - 1 ? 'disabled class="text-gray-300 text-[10px]"' : 'class="text-gray-500 hover:text-psu text-[10px]"'} title="เลื่อนลง"><i class="fa-solid fa-chevron-down"></i></button>
-                    </div>
-                  ` : ''}
-                </div>
-                <div>
-                  <h4 class="font-bold text-gray-900 text-sm font-heading leading-snug">${a.name}</h4>
-                  <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-xs text-gray-500">
-                    <span><i class="fa-solid fa-users mr-1"></i>${count} รายการ</span>
-                    <span><i class="fa-solid fa-user-tie mr-1"></i>${a.coordinator.name} (${a.coordinator.phone || '-'})</span>
-                  </div>
-                  <div class="flex flex-wrap gap-1.5 mt-2.5">${itemsHtml}</div>
-                </div>
-              </div>
-              <div class="flex flex-col items-end gap-2 shrink-0">
-                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${a.onStage ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-gray-100 text-gray-500 border border-gray-200'}">
-                  ${a.onStage ? 'ขึ้นรับบนเวที' : 'ไม่ขึ้นเวที'}
-                </span>
+          <div class="bg-white border border-gray-200 rounded-xl px-3.5 py-2.5 shadow-sm hover:border-psu/40 transition-colors">
+            <div class="flex items-center gap-3">
+              <!-- รหัส + ปุ่มสลับลำดับ -->
+              <div class="flex items-center gap-1.5 shrink-0">
                 ${editable ? `
-                  <button onclick="openAwardModal('${a.id}')" class="text-xs font-semibold text-psu hover:underline">
-                    <i class="fa-solid fa-pen-to-square mr-1"></i>ตั้งค่า
-                  </button>
-                ` : `<span class="text-[11px] text-gray-400"><i class="fa-solid fa-lock mr-1"></i>ดูอย่างเดียว</span>`}
+                  <div class="flex flex-col leading-none">
+                    <button onclick="moveAward(${idx}, -1)" ${idx === 0 ? 'disabled class="text-gray-200 text-[10px]"' : 'class="text-gray-400 hover:text-psu text-[10px]"'} title="เลื่อนขึ้น"><i class="fa-solid fa-chevron-up"></i></button>
+                    <button onclick="moveAward(${idx}, 1)" ${idx === state.awards.length - 1 ? 'disabled class="text-gray-200 text-[10px]"' : 'class="text-gray-400 hover:text-psu text-[10px]"'} title="เลื่อนลง"><i class="fa-solid fa-chevron-down"></i></button>
+                  </div>
+                ` : ''}
+                <span class="min-w-[42px] text-center px-2 py-1 rounded-lg bg-psu text-white font-bold text-xs font-heading">${a.code}</span>
+              </div>
+
+              <!-- ข้อมูลหลัก 2 บรรทัดกระชับ -->
+              <div class="flex-1 min-w-0">
+                <!-- บรรทัดที่ 1: ชื่อรางวัล + สถานะ + ปุ่มตั้งค่า -->
+                <div class="flex items-center justify-between gap-2">
+                  <h4 class="font-bold text-gray-900 text-sm font-heading truncate" title="${a.name}">${a.name}</h4>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap ${a.onStage ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-gray-100 text-gray-500 border border-gray-200'}">
+                      ${a.onStage ? 'ขึ้นรับบนเวที' : 'ไม่ขึ้นเวที'}
+                    </span>
+                    ${editable ? `
+                      <button onclick="openAwardModal('${a.id}')" class="text-xs font-semibold text-psu hover:underline whitespace-nowrap">
+                        <i class="fa-solid fa-pen-to-square mr-0.5"></i>ตั้งค่า
+                      </button>
+                    ` : `<span class="text-[11px] text-gray-400 whitespace-nowrap"><i class="fa-solid fa-lock mr-0.5"></i>ดูอย่างเดียว</span>`}
+                  </div>
+                </div>
+
+                <!-- บรรทัดที่ 2: จำนวน + ผู้ประสานงาน + ของรางวัลย่อย -->
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-xs text-gray-500">
+                  <span class="whitespace-nowrap"><i class="fa-solid fa-users mr-1"></i>${count} รายการ</span>
+                  <span class="whitespace-nowrap"><i class="fa-solid fa-user-tie mr-1"></i>${a.coordinator.name} (${a.coordinator.phone || '-'})</span>
+                  <div class="flex flex-wrap items-center gap-1">${itemsHtml}</div>
+                </div>
               </div>
             </div>
           </div>
