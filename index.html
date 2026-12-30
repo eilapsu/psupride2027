@@ -80,6 +80,40 @@
   <!-- Toast Notification Container (No alert() used) -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
 
+  <!-- Staff Login Overlay (Bypassed automatically when ?token=... RSVP link is used) -->
+  <div id="login-overlay" class="hidden fixed inset-0 z-50 bg-psu-50/95 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border border-gray-200 rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-xl">
+      <div class="flex flex-col items-center text-center mb-6">
+        <div class="w-14 h-14 rounded-2xl bg-psu flex items-center justify-center text-white shadow-sm mb-3">
+          <i class="fa-solid fa-award text-2xl"></i>
+        </div>
+        <h2 class="text-xl font-bold text-psu font-heading">Pride of PSU 2027</h2>
+        <p class="text-xs text-gray-500 mt-1">เข้าสู่ระบบสำหรับผู้ดูแลและผู้ประสานงานรางวัล</p>
+      </div>
+
+      <form onsubmit="handleStaffLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-gray-700 mb-1">อีเมล (@psu.ac.th)</label>
+          <input type="email" id="login-email" required placeholder="กรอกอีเมลของคุณ" class="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-psu outline-none">
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-semibold text-gray-700">รหัส PIN</label>
+            <button type="button" onclick="handleForgotPin()" class="text-xs text-psu hover:underline font-medium">ลืมรหัสผ่าน?</button>
+          </div>
+          <input type="password" id="login-pin" required placeholder="รหัสเริ่มต้น: 1234" class="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-psu outline-none">
+        </div>
+        <div id="login-error-box" class="hidden bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-xl text-xs"></div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-psu hover:bg-psu-light text-white text-sm font-semibold shadow-sm transition-colors">
+          เข้าสู่ระบบ
+        </button>
+      </form>
+      <p class="text-[11px] text-center text-gray-400 mt-5">
+        * ผู้รับรางวัลสามารถกดจากลิงก์ยืนยันเข้าร่วมงานในอีเมลได้โดยไม่ต้องเข้าสู่ระบบ
+      </p>
+    </div>
+  </div>
+
   <!-- Top Header & Role Switcher -->
   <header id="main-header" class="bg-white border-b border-gray-200 sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -115,6 +149,10 @@
               <!-- Populated dynamically with coordinators -->
             </select>
           </div>
+          <button type="button" id="logout-btn" onclick="handleStaffLogout()" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-gray-200 bg-white hover:bg-red-50 text-gray-600 hover:text-red-600 font-medium transition-colors" title="ออกจากระบบ">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>ออก</span>
+          </button>
         </div>
       </div>
 
@@ -157,11 +195,11 @@
           <p class="text-sm text-gray-500">ภาพรวมจำนวนรางวัล ผู้เข้ารับรางวัล ยอดผลิตของรางวัล และสถานะการยืนยันเข้าร่วมงาน</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button onclick="exportAllAwardsExcel()" class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-colors">
-            <i class="fa-solid fa-file-excel"></i>
+          <button type="button" onclick="exportAllAwardsExcel()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-emerald-600 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold transition-colors">
+            <i class="fa-solid fa-file-export"></i>
             <span>Export ทั้งหมด</span>
           </button>
-          <button onclick="renderDashboard()" class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 text-xs font-semibold text-gray-700 transition-colors">
+          <button type="button" onclick="bootstrapApp()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 text-xs font-semibold transition-colors">
             <i class="fa-solid fa-rotate"></i>
             <span>รีเฟรชข้อมูล</span>
           </button>
@@ -723,7 +761,7 @@
      * - หากต้องการใช้ข้อมูลจริง ให้เปลี่ยน USE_MOCK เป็น false และวาง Web App URL ใน API_URL
      */
     const USE_MOCK = false;
-    const API_URL = 'https://script.google.com/macros/s/AKfycbwri_rzCppWFOW7jPP8g0tb3myUIPOoQPU5iA3CviKhECikN6Ihr7CdcvNdC9EUPBxE/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbypJQ2OUUYh1MHUGu4kk_gQU-P7sr4_OP2j8uXaoEhlg5bHzJUVRh_SwcDiwu2XS_n3bg/exec';
 
     // ตัวเลือกของรางวัลมาตรฐาน
     const DEFAULT_AWARD_ITEMS = [
@@ -741,6 +779,7 @@
     // สถานะข้อมูลหลักของแอปพลิเคชัน
     let state = {
       currentRole: 'ADMIN',
+      authUser: null, // { email, name, role }
       dashboardView: 'summary', // 'summary' | 'registration'
       dashboardAwardFilter: 'ALL', // 'ALL' (default) | 'ONSTAGE'
       catalogFilter: 'ALL', // 'ALL' | 'ก' | 'ข' | 'ค' | 'ง'
@@ -992,7 +1031,90 @@
       const tokenParam = urlParams.get('token');
       if (tokenParam) {
         enterStandaloneRsvpMode(tokenParam);
+        return;
       }
+
+      // ตรวจสอบสถานะการเข้าสู่ระบบของเจ้าหน้าที่หลังบ้าน
+      const savedUser = sessionStorage.getItem('psu_award_user');
+      if (savedUser) {
+        try {
+          const u = JSON.parse(savedUser);
+          applyLoggedInUser(u);
+        } catch (e) {
+          showLoginOverlay();
+        }
+      } else {
+        showLoginOverlay();
+      }
+    }
+
+    function showLoginOverlay() {
+      const el = document.getElementById('login-overlay');
+      if (el) el.classList.remove('hidden');
+    }
+
+    function applyLoggedInUser(user) {
+      state.authUser = user;
+      state.currentRole = user.role === 'ADMIN' ? 'ADMIN' : user.email;
+      const overlay = document.getElementById('login-overlay');
+      if (overlay) overlay.classList.add('hidden');
+      const swWrap = document.getElementById('role-switcher-wrap');
+      if (swWrap) swWrap.classList.toggle('hidden', user.role !== 'ADMIN');
+      const logoutBtn = document.getElementById('logout-btn');
+      if (logoutBtn) logoutBtn.classList.remove('hidden');
+      handleRoleChange();
+    }
+
+    async function handleStaffLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      const pin = document.getElementById('login-pin').value.trim();
+      const errBox = document.getElementById('login-error-box');
+      errBox.classList.add('hidden');
+
+      if (USE_MOCK) {
+        const user = { email, name: email.split('@')[0], role: email.includes('admin') ? 'ADMIN' : 'COORDINATOR' };
+        sessionStorage.setItem('psu_award_user', JSON.stringify(user));
+        applyLoggedInUser(user);
+        showToast('เข้าสู่ระบบสำเร็จ (โหมดจำลอง)');
+        return;
+      }
+
+      const res = await apiCall('login', { email, pin });
+      if (res && res.success && res.user) {
+        sessionStorage.setItem('psu_award_user', JSON.stringify(res.user));
+        applyLoggedInUser(res.user);
+        showToast(`ยินดีต้อนรับ ${res.user.name || res.user.email}`);
+      } else {
+        errBox.textContent = (res && res.error) ? res.error : 'อีเมลหรือรหัส PIN ไม่ถูกต้อง';
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    async function handleForgotPin() {
+      const email = document.getElementById('login-email').value.trim();
+      if (!email) {
+        showToast('กรุณากรอกอีเมลของคุณก่อนกดลืมรหัสผ่าน', 'warning');
+        return;
+      }
+      if (USE_MOCK) {
+        showToast(`(โหมดจำลอง) ส่งรหัส PIN ใหม่ไปยัง ${email} แล้ว`, 'info');
+        return;
+      }
+      const res = await apiCall('resetPin', { email });
+      if (res && res.success) {
+        showToast(`ส่งรหัส PIN 6 หลักใหม่ไปยัง ${email} เรียบร้อยแล้ว`);
+      } else {
+        showToast((res && res.error) ? res.error : 'ไม่สามารถรีเซ็ตรหัส PIN ได้', 'error');
+      }
+    }
+
+    function handleStaffLogout() {
+      sessionStorage.removeItem('psu_award_user');
+      state.authUser = null;
+      document.getElementById('login-pin').value = '';
+      showLoginOverlay();
+      showToast('ออกจากระบบเรียบร้อยแล้ว', 'info');
     }
 
     function getAllUsersList() {
@@ -1057,6 +1179,12 @@
       if (userObj && userObj.role === 'ADMIN') return true;
       if (userObj && userObj.role === 'VIEWER') return false;
       return award && award.coordinator && award.coordinator.email === state.currentRole;
+    }
+
+    function isAdmin() {
+      if (state.currentRole === 'ADMIN') return true;
+      const userObj = getAllUsersList().find(u => u.email === state.currentRole);
+      return Boolean(userObj && userObj.role === 'ADMIN');
     }
 
     // Users / Viewers Management Modal
@@ -1744,6 +1872,7 @@
 
       list.innerHTML = filtered.map(({ a, idx }) => {
         const editable = canEditAward(a);
+        const canReorder = isAdmin();
         const cat = a.category || (a.code ? String(a.code).split('-')[0].trim() : 'ก');
         const meta = CATEGORY_META[cat] || CATEGORY_META['ก'];
         const count = state.recipients.filter(r => r.awardId === a.id).length;
@@ -1753,12 +1882,12 @@
 
         return `
           <div
-            ${editable ? `draggable="true" ondragstart="handleAwardDragStart(event, ${idx})" ondragover="handleAwardDragOver(event)" ondragleave="handleAwardDragLeave(event)" ondrop="handleAwardDrop(event, ${idx})" ondragend="handleAwardDragEnd(event)"` : ''}
-            class="award-card bg-white border border-gray-200 ${meta.border} rounded-xl px-3.5 py-2.5 shadow-sm hover:border-psu/40 transition-all ${editable ? 'cursor-default' : ''}">
+            ${canReorder ? `draggable="true" ondragstart="handleAwardDragStart(event, ${idx})" ondragover="handleAwardDragOver(event)" ondragleave="handleAwardDragLeave(event)" ondrop="handleAwardDrop(event, ${idx})" ondragend="handleAwardDragEnd(event)"` : ''}
+            class="award-card bg-white border border-gray-200 ${meta.border} rounded-xl px-3.5 py-2.5 shadow-sm hover:border-psu/40 transition-all ${canReorder ? 'cursor-default' : ''}">
             <div class="flex items-center gap-3">
-              <!-- จับลาก (Drag Handle) + รหัส + ปุ่มสลับลำดับ -->
+              <!-- จับลาก (Drag Handle) + รหัส + ปุ่มสลับลำดับ (เฉพาะ Admin) -->
               <div class="flex items-center gap-1.5 shrink-0">
-                ${editable ? `
+                ${canReorder ? `
                   <span class="text-gray-300 hover:text-psu cursor-grab active:cursor-grabbing px-0.5" title="ลากเพื่อสลับลำดับ">
                     <i class="fa-solid fa-grip-vertical text-sm"></i>
                   </span>
@@ -1800,6 +1929,7 @@
       }).join('');
     }
     async function moveAward(idx, dir) {
+      if (!isAdmin()) return;
       const target = idx + dir;
       if (target < 0 || target >= state.awards.length) return;
       [state.awards[idx], state.awards[target]] = [state.awards[target], state.awards[idx]];
@@ -1833,7 +1963,7 @@
     async function handleAwardDrop(e, targetIdx) {
       e.preventDefault();
       e.currentTarget.classList.remove('ring-2', 'ring-psu', 'bg-psu-50/40');
-      if (draggedAwardIdx === null || draggedAwardIdx === targetIdx) return;
+      if (!isAdmin() || draggedAwardIdx === null || draggedAwardIdx === targetIdx) return;
 
       const [movedItem] = state.awards.splice(draggedAwardIdx, 1);
       // ถ้าลากลงไปไกลๆ หลังตัดตัวเดิมออก index ปลายทางยังคงแทรกได้ถูกต้องตามตำแหน่งที่วาง
