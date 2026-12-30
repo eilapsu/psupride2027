@@ -607,7 +607,7 @@
      * - หากต้องการใช้ข้อมูลจริง ให้เปลี่ยน USE_MOCK เป็น false และวาง Web App URL ใน API_URL
      */
     const USE_MOCK = false;
-    const API_URL = 'https://script.google.com/macros/s/AKfycbxoQhWFir-FJWaM03OqlR_OL9eKAG7hJoN9vhtPDAEUba_9uigqb3dxPS7tsV7i_mLjcA/exec;
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxoQhWFir-FJWaM03OqlR_OL9eKAG7hJoN9vhtPDAEUba_9uigqb3dxPS7tsV7i_mLjcA/exec';
 
     // ตัวเลือกของรางวัลมาตรฐาน
     const DEFAULT_AWARD_ITEMS = [
@@ -1382,7 +1382,7 @@
     }
 
     // Excel Import & AI Data Cleaning
-    const FORBIDDEN_REGEX = /(ผศ\.ดร\.|รศ\.ดร\.|ศ\.ดร\.|รศ\.นพ\.|ผศ\.นพ\.|ดร\.|นพ\.|พญ\.|นสพ\.|ทพ\.|ภก\.|พว\.|พท\.|ครู|ทนาย|(?<![ก-ฮ])ศ\.|รศ\.|ผศ\.|(?<![ก-ฮ])อ\.)/g;
+    const FORBIDDEN_REGEX = /(ผศ\.ดร\.|รศ\.ดร\.|ศ\.ดร\.|รศ\.นพ\.|ผศ\.นพ\.|ดร\.|นพ\.|พญ\.|นสพ\.|ทพ\.|ภก\.|พว\.|พท\.|ครู|ทนาย|รศ\.|ผศ\.|(^|\s)ศ\.|(^|\s)อ\.)/g;
 
     function detectIssue(text, isOrg) {
       if (isOrg || !text) return false;
@@ -1393,11 +1393,11 @@
     function cleanTextValue(text) {
       if (!text) return '';
       let s = String(text);
-      // แปลงอักษรย่อตำแหน่งทางวิชาการเป็นคำเต็ม
+      // แปลงอักษรย่อตำแหน่งทางวิชาการเป็นคำเต็ม (ไม่ใช้ lookbehind เพื่อรองรับทุกเบราว์เซอร์)
       s = s.replace(/รศ\./g, 'รองศาสตราจารย์')
            .replace(/ผศ\./g, 'ผู้ช่วยศาสตราจารย์')
-           .replace(/(?<![ก-ฮ])ศ\./g, 'ศาสตราจารย์')
-           .replace(/(?<![ก-ฮ])อ\./g, 'อาจารย์');
+           .replace(/(^|\s)ศ\./g, '$1ศาสตราจารย์')
+           .replace(/(^|\s)อ\./g, '$1อาจารย์');
       // ตัดคำต้องห้าม
       s = s.replace(/(ดร\.|นพ\.|พญ\.|นสพ\.|ทพ\.|ภก\.|พว\.|พท\.|ครู|ทนาย)/g, '');
       return s.replace(/\s+/g, ' ').trim();
