@@ -449,8 +449,14 @@
         <input type="hidden" id="award-form-id">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
-            <label class="block text-xs font-semibold text-gray-700 mb-1">รหัสลำดับ *</label>
-            <input type="text" id="award-form-code" required placeholder="เช่น ก-1, ข-2" class="w-full border border-gray-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-psu outline-none">
+            <label class="block text-xs font-semibold text-gray-700 mb-1">หมวดหมู่รางวัล (รันเลข Auto) *</label>
+            <select id="award-form-category" required class="w-full border border-gray-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-psu outline-none bg-white">
+              <option value="ก">หมวด ก</option>
+              <option value="ข">หมวด ข</option>
+              <option value="ค">หมวด ค</option>
+              <option value="ง">หมวด ง</option>
+            </select>
+            <p class="text-[11px] text-gray-400 mt-1">สลับลำดับขึ้น/ลงได้ในรายการหลัก</p>
           </div>
           <div class="sm:col-span-2">
             <label class="block text-xs font-semibold text-gray-700 mb-1">ชื่อรางวัลหลัก *</label>
@@ -1262,10 +1268,24 @@
       const target = idx + dir;
       if (target < 0 || target >= state.awards.length) return;
       [state.awards[idx], state.awards[target]] = [state.awards[target], state.awards[idx]];
+      renumberAwardsByCategory();
       renderCatalog();
       populateAwardSelects();
       renderDashboard();
-      showToast('อัปเดตลำดับรหัสรางวัลแล้ว', 'info');
+      showToast('สลับลำดับและรันรหัสใหม่เรียบร้อยแล้ว', 'info');
+    }
+
+    /**
+     * จัดเรียงและรันรหัสลำดับ (ก-1, ก-2, ข-1, ...) อัตโนมัติตามลำดับปัจจุบันในแต่ละหมวด
+     */
+    function renumberAwardsByCategory() {
+      const counters = {};
+      state.awards.forEach(a => {
+        const cat = a.category || (a.code ? String(a.code).split('-')[0].trim() : 'ก');
+        a.category = cat;
+        counters[cat] = (counters[cat] || 0) + 1;
+        a.code = `${cat}-${counters[cat]}`;
+      });
     }
 
     function populateAwardSelects() {
@@ -1287,7 +1307,8 @@
         const a = state.awards.find(x => x.id === id);
         title.textContent = 'แก้ไขข้อมูลรางวัล: ' + a.code;
         document.getElementById('award-form-id').value = a.id;
-        document.getElementById('award-form-code').value = a.code;
+        const cat = a.category || (a.code ? String(a.code).split('-')[0].trim() : 'ก');
+        document.getElementById('award-form-category').value = cat;
         document.getElementById('award-form-name').value = a.name;
         document.getElementById('award-form-onstage').checked = a.onStage;
         document.getElementById('award-form-coord-name').value = a.coordinator.name;
@@ -1298,6 +1319,7 @@
         title.textContent = 'เพิ่มรางวัลใหม่ประจำปี';
         document.getElementById('award-form').reset();
         document.getElementById('award-form-id').value = '';
+        document.getElementById('award-form-category').value = 'ก';
         state.tempAwardItems = [{ name: 'เกียรติบัตร', owner: 'ส่วนกลางผลิต' }];
       }
       renderAwardItemsEditor();
@@ -1355,9 +1377,11 @@
     async function saveAwardForm(e) {
       e.preventDefault();
       const id = document.getElementById('award-form-id').value;
+      const category = document.getElementById('award-form-category').value;
       const payload = {
         id: id || 'AW' + Date.now(),
-        code: document.getElementById('award-form-code').value.trim(),
+        category,
+        code: '', // จะถูกคำนวณอัตโนมัติใน renumberAwardsByCategory()
         name: document.getElementById('award-form-name').value.trim(),
         onStage: document.getElementById('award-form-onstage').checked,
         items: state.tempAwardItems,
@@ -1374,11 +1398,13 @@
       } else {
         state.awards.push(payload);
       }
-      await apiCall('saveAward', { award: payload });
+      renumberAwardsByCategory();
+      const savedAward = state.awards.find(a => a.id === payload.id);
+      await apiCall('saveAward', { award: savedAward || payload });
       closeAwardModal();
       populateRoleSwitcher();
       renderAll();
-      showToast('บันทึกการตั้งค่ารางวัลเรียบร้อยแล้ว');
+      showToast('บันทึกข้อมูลและรันรหัสลำดับเรียบร้อยแล้ว');
     }
 
     // Excel Import & AI Data Cleaning
