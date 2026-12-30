@@ -119,21 +119,21 @@
           <i class="fa-solid fa-chart-pie"></i>
           <span>ภาพรวม</span>
         </button>
-        <button onclick="switchTab('tab-catalog')" id="btn-tab-catalog" class="tab-inactive whitespace-nowrap py-3 px-3 sm:px-4 text-sm font-heading flex items-center gap-2 transition-colors">
-          <i class="fa-solid fa-layer-group"></i>
-          <span>ตั้งค่า</span>
+        <button onclick="switchTab('tab-sheet')" id="btn-tab-sheet" class="tab-inactive whitespace-nowrap py-3 px-3 sm:px-4 text-sm font-heading flex items-center gap-2 transition-colors">
+          <i class="fa-solid fa-table-list"></i>
+          <span>ข้อมูลรางวัลทั้งหมด</span>
         </button>
         <button onclick="switchTab('tab-import')" id="btn-tab-import" class="tab-inactive whitespace-nowrap py-3 px-3 sm:px-4 text-sm font-heading flex items-center gap-2 transition-colors">
           <i class="fa-solid fa-file-import"></i>
           <span>นำเข้าข้อมูล (Excel)</span>
         </button>
-        <button onclick="switchTab('tab-sheet')" id="btn-tab-sheet" class="tab-inactive whitespace-nowrap py-3 px-3 sm:px-4 text-sm font-heading flex items-center gap-2 transition-colors">
-          <i class="fa-solid fa-table-list"></i>
-          <span>ข้อมูลรางวัลทั้งหมด</span>
-        </button>
         <button onclick="switchTab('tab-rsvp')" id="btn-tab-rsvp" class="tab-inactive whitespace-nowrap py-3 px-3 sm:px-4 text-sm font-heading flex items-center gap-2 transition-colors">
           <i class="fa-solid fa-envelope-open-text"></i>
           <span>ยืนยันเข้าร่วมงาน</span>
+        </button>
+        <button onclick="switchTab('tab-catalog')" id="btn-tab-catalog" class="tab-inactive whitespace-nowrap py-3 px-3 sm:px-4 text-sm font-heading flex items-center gap-2 transition-colors">
+          <i class="fa-solid fa-layer-group"></i>
+          <span>ตั้งค่า</span>
         </button>
       </nav>
     </div>
@@ -1226,38 +1226,95 @@
         return 0;
       });
 
-      prodEl.innerHTML = prodEntries.length ? prodEntries.map(([name, counts]) => {
-        const total = counts.central + counts.self;
-        const isPriority = PRIORITY_ITEMS.includes(name);
-        return `
-        <div class="flex items-center justify-between border rounded-xl px-3.5 py-2.5 ${isPriority ? 'border-psu/30 bg-psu-50/50' : 'border-gray-100 bg-gray-50/70'}">
-          <div class="flex items-center gap-2">
-            ${isPriority ? '<span class="w-2 h-2 rounded-full bg-psu"></span>' : ''}
-            <span class="font-semibold ${isPriority ? 'text-psu' : 'text-gray-800'}">${name}</span>
-          </div>
-          <div class="flex items-center gap-1.5 text-xs">
-            <span class="px-2 py-0.5 rounded-full bg-white text-gray-800 border border-gray-300 font-bold">รวม: ${total}</span>
-            <span class="px-2 py-0.5 rounded-full bg-psu-50 text-psu border border-psu-100 font-medium">ส่วนกลาง: ${counts.central}</span>
-            <span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 border border-gray-200 font-medium">ทำเอง: ${counts.self}</span>
+      const priorityEntries = prodEntries.filter(([name]) => PRIORITY_ITEMS.includes(name));
+      const otherEntries = prodEntries.filter(([name]) => !PRIORITY_ITEMS.includes(name));
+
+      const cardThemes = {
+        'เกียรติบัตร': {
+          wrap: 'bg-sky-50 border-sky-200',
+          title: 'text-sky-800',
+          num: 'text-sky-700',
+          icon: 'fa-certificate',
+          badge: 'bg-white/80 text-sky-800 border-sky-200'
+        },
+        'โล่': {
+          wrap: 'bg-indigo-50 border-indigo-200',
+          title: 'text-indigo-800',
+          num: 'text-indigo-700',
+          icon: 'fa-trophy',
+          badge: 'bg-white/80 text-indigo-800 border-indigo-200'
+        }
+      };
+
+      const priorityCardsHtml = priorityEntries.length ? `
+        <div class="grid grid-cols-2 gap-3">
+          ${priorityEntries.map(([name, counts]) => {
+            const total = counts.central + counts.self;
+            const theme = cardThemes[name] || cardThemes['เกียรติบัตร'];
+            return `
+              <div class="border rounded-xl p-3.5 text-center ${theme.wrap}">
+                <div class="text-xs font-bold ${theme.title} flex items-center justify-center gap-1.5">
+                  <i class="fa-solid ${theme.icon}"></i>
+                  <span>${name}</span>
+                </div>
+                <div class="text-2xl font-bold font-heading mt-1 ${theme.num}">${total}</div>
+                <div class="flex flex-wrap justify-center gap-1.5 mt-2 text-[11px]">
+                  <span class="px-2 py-0.5 rounded-full border font-semibold ${theme.badge}">ส่วนกลาง: ${counts.central}</span>
+                  <span class="px-2 py-0.5 rounded-full bg-white/70 text-gray-600 border border-gray-200 font-medium">ทำเอง: ${counts.self}</span>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      ` : '';
+
+      const otherItemsHtml = otherEntries.length ? `
+        <div class="pt-2 border-t border-gray-100">
+          <div class="text-xs font-bold text-gray-600 mb-2">ของรางวัลย่อยอื่นๆ</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            ${otherEntries.map(([name, counts]) => {
+              const total = counts.central + counts.self;
+              return `
+                <div class="flex items-center justify-between gap-2 bg-gray-50 border border-gray-100 rounded-lg px-3 py-2">
+                  <span class="font-medium text-gray-700 truncate" title="${name}">${name}</span>
+                  <div class="flex items-center gap-1 shrink-0 text-[10px]">
+                    <span class="px-1.5 py-0.5 rounded bg-white border border-gray-300 font-bold text-gray-800">${total}</span>
+                    <span class="text-gray-400">(ก:${counts.central}/เอ:${counts.self})</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
           </div>
         </div>
-      `}).join('') : '<div class="text-center text-gray-400 text-xs py-6">ยังไม่มีข้อมูลของรางวัล</div>';
+      ` : '';
 
-      // สรุปอาหาร & RSVP
+      prodEl.innerHTML = prodEntries.length
+        ? `${priorityCardsHtml}${otherItemsHtml}`
+        : '<div class="text-center text-gray-400 text-xs py-6">ยังไม่มีข้อมูลของรางวัล</div>';
+
+      // สรุปอาหาร & ผู้ติดตาม (รวมไว้ในการ์ดเข้าร่วม)
+      let companionCount = 0;
+      onStageRecipients.forEach(r => {
+        const resp = state.rsvpMap[r.id];
+        if (!resp || resp.status !== 'เข้าร่วมงาน') return;
+        companionCount += (resp.companions || []).length;
+      });
+      const totalAttendingPeople = attending + companionCount;
       const foodEntries = Object.entries(foodCounts);
       rsvpEl.innerHTML = `
         <div class="grid grid-cols-3 gap-2 text-center">
-          <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-2.5">
-            <div class="text-lg font-bold text-emerald-700">${attending}</div>
-            <div class="text-[11px] text-emerald-600">เข้าร่วม</div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+            <div class="text-2xl font-bold text-emerald-700 font-heading">${totalAttendingPeople}</div>
+            <div class="text-xs font-medium text-emerald-700 mt-0.5">เข้าร่วมรวม</div>
+            <div class="text-[10px] text-emerald-600/90 mt-1">ผู้รับ ${attending} &bull; ผู้ติดตาม ${companionCount}</div>
           </div>
-          <div class="bg-red-50 border border-red-100 rounded-xl p-2.5">
-            <div class="text-lg font-bold text-red-700">${declined}</div>
-            <div class="text-[11px] text-red-600">ไม่เข้าร่วม</div>
+          <div class="bg-red-50 border border-red-200 rounded-xl p-3 flex flex-col justify-center">
+            <div class="text-2xl font-bold text-red-700 font-heading">${declined}</div>
+            <div class="text-xs font-medium text-red-600 mt-0.5">ไม่เข้าร่วม</div>
           </div>
-          <div class="bg-amber-50 border border-amber-100 rounded-xl p-2.5">
-            <div class="text-lg font-bold text-amber-700">${pending}</div>
-            <div class="text-[11px] text-amber-600">ยังไม่ตอบ</div>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 flex flex-col justify-center">
+            <div class="text-2xl font-bold text-amber-700 font-heading">${pending}</div>
+            <div class="text-xs font-medium text-amber-600 mt-0.5">ยังไม่ตอบ</div>
           </div>
         </div>
         <div class="pt-2 border-t border-gray-100">
@@ -1291,26 +1348,26 @@
         if (isAllMode) {
           theadEl.innerHTML = `
             <tr>
-              <th class="p-3 w-16 text-center">รหัส</th>
+              <th class="p-3 text-center w-16">รหัส</th>
               <th class="p-3">ชื่อรางวัล</th>
-              <th class="p-3 w-40">ผู้ประสานงาน</th>
-              <th class="p-3 text-center w-28">การขึ้นเวที</th>
-              <th class="p-3 text-center w-24">จำนวนผู้รับ</th>
-              <th class="p-3 w-56">ลักษณะของรางวัล</th>
-              <th class="p-3 text-center w-24">จัดการ</th>
+              <th class="p-3 whitespace-nowrap">ผู้ประสานงาน</th>
+              <th class="p-3 text-center whitespace-nowrap">การขึ้นเวที</th>
+              <th class="p-3 text-center whitespace-nowrap">จำนวนผู้รับ</th>
+              <th class="p-3">ลักษณะของรางวัล</th>
+              <th class="p-3 text-center whitespace-nowrap">จัดการ</th>
             </tr>
           `;
         } else {
           theadEl.innerHTML = `
             <tr>
-              <th class="p-3 w-16 text-center">รหัส</th>
-              <th class="p-3">ชื่อรางวัล</th>
-              <th class="p-3 text-center w-20">ทั้งหมด</th>
-              <th class="p-3 text-center w-20 text-emerald-700">มา</th>
-              <th class="p-3 text-center w-20 text-red-600">ไม่มา</th>
-              <th class="p-3 text-center w-20 text-amber-600">ยังไม่ตอบ</th>
-              <th class="p-3 w-40">ความคืบหน้า</th>
-              <th class="p-3 text-center w-24">จัดการ</th>
+              <th class="p-3 text-center w-16">รหัส</th>
+              <th class="p-3">ชื่อรางวัล (เฉพาะขึ้นรับบนเวที)</th>
+              <th class="p-3 text-center whitespace-nowrap">ทั้งหมด</th>
+              <th class="p-3 text-center whitespace-nowrap text-emerald-700 bg-emerald-50/40">มา</th>
+              <th class="p-3 text-center whitespace-nowrap text-red-600 bg-red-50/40">ไม่มา</th>
+              <th class="p-3 text-center whitespace-nowrap text-amber-600 bg-amber-50/40">ยังไม่ตอบ</th>
+              <th class="p-3 w-36 whitespace-nowrap">ความคืบหน้า</th>
+              <th class="p-3 text-center whitespace-nowrap">จัดการ</th>
             </tr>
           `;
         }
