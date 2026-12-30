@@ -808,6 +808,58 @@
     </div>
   </div>
 
+  <!-- Modal: Manage Users / Coordinators / Viewers -->
+  <div id="users-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-xl">
+      <div class="p-5 border-b border-gray-200 flex items-center justify-between sticky top-0 bg-white z-10">
+        <div>
+          <h3 class="text-lg font-bold text-psu font-heading flex items-center gap-2">
+            <i class="fa-solid fa-users-gear"></i>
+            <span>จัดการผู้เกี่ยวข้อง</span>
+          </h3>
+          <p class="text-xs text-gray-500">เพิ่ม/แก้ไขรายชื่อ Super Admin, ผู้ประสานงานรางวัล และผู้ดูข้อมูล (Viewer)</p>
+        </div>
+        <button onclick="closeUsersModal()" class="text-gray-400 hover:text-gray-600 p-1"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+      <div class="p-5 space-y-5">
+        <form id="user-form" onsubmit="saveUserForm(event)" class="bg-gray-50 border border-gray-200 rounded-xl p-4 space-y-3">
+          <div class="text-xs font-bold text-gray-700">เพิ่ม / แก้ไขข้อมูลผู้ใช้งาน</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <input type="text" id="user-form-name" required placeholder="ชื่อ-สกุล *" class="border border-gray-300 rounded-lg px-3 py-2 bg-white outline-none focus:ring-2 focus:ring-psu">
+            <input type="email" id="user-form-email" required placeholder="อีเมล @psu.ac.th *" class="border border-gray-300 rounded-lg px-3 py-2 bg-white outline-none focus:ring-2 focus:ring-psu">
+            <input type="text" id="user-form-phone" placeholder="เบอร์ติดต่อ" class="border border-gray-300 rounded-lg px-3 py-2 bg-white outline-none focus:ring-2 focus:ring-psu">
+            <select id="user-form-role" class="border border-gray-300 rounded-lg px-3 py-2 bg-white outline-none focus:ring-2 focus:ring-psu">
+              <option value="VIEWER">ผู้ดูข้อมูล (Viewer)</option>
+              <option value="COORDINATOR">ผู้ประสานงาน</option>
+              <option value="ADMIN">Super Admin</option>
+            </select>
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="document.getElementById('user-form').reset()" class="px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-gray-600 text-xs font-semibold hover:bg-gray-50">ล้างฟอร์ม</button>
+            <button type="submit" class="px-4 py-1.5 rounded-lg bg-psu hover:bg-psu-light text-white text-xs font-semibold">บันทึกผู้ใช้งาน</button>
+          </div>
+        </form>
+
+        <div class="border border-gray-200 rounded-xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-gray-100 text-gray-700 border-b border-gray-200">
+                <tr>
+                  <th class="p-2.5">ชื่อ-สกุล</th>
+                  <th class="p-2.5">อีเมล</th>
+                  <th class="p-2.5">เบอร์ติดต่อ</th>
+                  <th class="p-2.5">บทบาท</th>
+                  <th class="p-2.5 text-center w-20">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="users-list-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Footer -->
   <footer id="main-footer" class="bg-gray-50 border-t border-gray-200 py-4 mt-10">
     <div class="max-w-7xl mx-auto px-4 text-center text-xs text-gray-500">
