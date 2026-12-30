@@ -103,6 +103,11 @@
             <span class="w-2 h-2 rounded-full bg-amber-500"></span>
             โหมดข้อมูลจำลอง (Mock Data)
           </span>
+          <!-- Notification Bell (Change Log) -->
+          <button type="button" onclick="openChangeLogModal()" class="relative inline-flex items-center justify-center w-8 h-8 rounded-lg border border-gray-200 bg-gray-50 hover:bg-psu-50 text-gray-600 hover:text-psu transition-colors" title="ประวัติการแก้ไขข้อมูล (Change Log)">
+            <i class="fa-solid fa-bell text-sm"></i>
+            <span id="changelog-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center leading-none shadow-sm">0</span>
+          </button>
           <div class="flex items-center gap-1.5 bg-gray-50 border border-gray-200 rounded-lg px-2 py-1">
             <span class="text-gray-500 font-medium"><i class="fa-solid fa-user-shield mr-1"></i>มุมมองสิทธิ์:</span>
             <select id="role-switcher" onchange="handleRoleChange()" class="bg-transparent font-medium text-psu focus:outline-none cursor-pointer">
@@ -616,26 +621,26 @@
             <button type="submit" class="px-4 py-2 rounded-xl bg-psu hover:bg-psu-light text-white text-xs font-semibold transition-colors">
               <i class="fa-solid fa-user-plus mr-1"></i>บันทึกผู้ใช้งาน
             </button>
-          </div>
-        </form>
-
+  <!-- Modal: Change Log / Notifications -->
+  <div id="changelog-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-xl">
+      <div class="p-5 border-b border-gray-200 flex items-center justify-between sticky top-0 bg-white z-10">
         <div>
-          <div class="text-xs font-bold text-gray-700 mb-2">รายชื่อผู้ใช้งานทั้งหมดในระบบ</div>
-          <div class="border border-gray-200 rounded-xl overflow-hidden">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead class="bg-gray-100 text-gray-600">
-                <tr>
-                  <th class="p-2.5">ชื่อ-สกุล</th>
-                  <th class="p-2.5">อีเมล</th>
-                  <th class="p-2.5">เบอร์ติดต่อ</th>
-                  <th class="p-2.5">สิทธิ์</th>
-                  <th class="p-2.5 text-center w-14">ลบ</th>
-                </tr>
-              </thead>
-              <tbody id="users-list-tbody"></tbody>
-            </table>
-          </div>
+          <h3 class="text-lg font-bold text-psu font-heading flex items-center gap-2">
+            <i class="fa-solid fa-bell text-red-500"></i>
+            <span>ประวัติการแก้ไขข้อมูล (Change Log)</span>
+          </h3>
+          <p class="text-xs text-gray-500">แจ้งเตือนเมื่อมีการแก้ไขชื่อ ตำแหน่ง คณะ หรือรายละเอียดผู้รับรางวัล</p>
         </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="ackAllChangeLogs()" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold transition-colors">
+            <i class="fa-solid fa-check-double mr-1"></i>รับทราบทั้งหมด
+          </button>
+          <button onclick="closeChangeLogModal()" class="text-gray-400 hover:text-gray-600 p-1"><i class="fa-solid fa-xmark text-xl"></i></button>
+        </div>
+      </div>
+      <div class="p-5">
+        <div id="changelog-list-container" class="space-y-2.5"></div>
       </div>
     </div>
   </div>
@@ -656,7 +661,7 @@
      * - หากต้องการใช้ข้อมูลจริง ให้เปลี่ยน USE_MOCK เป็น false และวาง Web App URL ใน API_URL
      */
     const USE_MOCK = false;
-    const API_URL = 'https://script.google.com/macros/s/AKfycbzVJKGU_sHDbcq4xrTHrYjTeF0yiC4DCtEV0sNJc3TwwDt0MWIMADaivb66sgbwDvKRzA/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwri_rzCppWFOW7jPP8g0tb3myUIPOoQPU5iA3CviKhECikN6Ihr7CdcvNdC9EUPBxE/exec';
 
     // ตัวเลือกของรางวัลมาตรฐาน
     const DEFAULT_AWARD_ITEMS = [
@@ -681,6 +686,7 @@
       coordinators: [],
       recipients: [],
       rsvpMap: {}, // key: recipientId
+      changeLogs: [],
       importBuffer: [],
       tempAwardItems: []
     };
@@ -908,6 +914,7 @@
             state.coordinators = data.coordinators || [];
             state.recipients = data.recipients || [];
             state.rsvpMap = data.rsvpMap || {};
+            state.changeLogs = data.changeLogs || [];
           }
         } catch (err) {
           console.error('Load Error:', err);
@@ -1120,6 +1127,106 @@
       renderCatalog();
       populateAwardSelects();
       renderSheetView();
+      renderChangeLogBadge();
+    }
+
+    // ==========================================
+    // CHANGE LOG & NOTIFICATIONS
+    // ==========================================
+    const FIELD_LABELS = {
+      prefix: 'คำนำหน้า',
+      academicTitle: 'ตำแหน่งทางวิชาการ',
+      firstName: 'ชื่อ/หน่วยงาน',
+      lastName: 'สกุล',
+      faculty: 'สังกัด',
+      subAward: 'รางวัลที่ได้รับ',
+      phone: 'เบอร์ติดต่อ',
+      note: 'หมายเหตุ',
+      email: 'อีเมล'
+    };
+
+    function renderChangeLogBadge() {
+      const badge = document.getElementById('changelog-badge');
+      if (!badge) return;
+      const unread = (state.changeLogs || []).filter(l => String(l.acknowledged) !== 'true').length;
+      if (unread > 0) {
+        badge.textContent = unread > 99 ? '99+' : unread;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function openChangeLogModal() {
+      renderChangeLogList();
+      document.getElementById('changelog-modal').classList.remove('hidden');
+    }
+
+    function closeChangeLogModal() {
+      document.getElementById('changelog-modal').classList.add('hidden');
+    }
+
+    function renderChangeLogList() {
+      const container = document.getElementById('changelog-list-container');
+      if (!container) return;
+      const logs = [...(state.changeLogs || [])].reverse();
+      if (!logs.length) {
+        container.innerHTML = `<div class="p-8 text-center text-gray-400 text-sm bg-gray-50 rounded-xl border border-dashed border-gray-200">ยังไม่มีประวัติการแก้ไขข้อมูล</div>`;
+        return;
+      }
+
+      container.innerHTML = logs.map(l => {
+        const isAck = String(l.acknowledged) === 'true';
+        const dt = l.timestamp ? new Date(l.timestamp).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }) : '-';
+        const fieldName = FIELD_LABELS[l.field] || l.field;
+        return `
+          <div class="p-3.5 rounded-xl border transition-colors ${isAck ? 'bg-gray-50 border-gray-200 opacity-75' : 'bg-red-50/40 border-red-200'}">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                ${!isAck ? '<span class="w-2 h-2 rounded-full bg-red-500"></span>' : ''}
+                <span class="px-2 py-0.5 rounded bg-psu text-white font-bold">${l.awardCode || '-'}</span>
+                <span class="font-bold text-gray-900">${l.recipientName || '-'}</span>
+                <span class="text-gray-500">&bull; แก้ไขช่อง <strong class="text-psu">${fieldName}</strong></span>
+              </div>
+              <span class="text-[11px] text-gray-400 whitespace-nowrap"><i class="fa-regular fa-clock mr-1"></i>${dt}</span>
+            </div>
+            <div class="mt-2 flex flex-wrap items-center gap-2 text-xs">
+              <span class="px-2 py-0.5 rounded bg-white border border-gray-200 text-gray-500 line-through">${l.oldValue || '(ว่าง)'}</span>
+              <i class="fa-solid fa-arrow-right text-gray-400 text-[10px]"></i>
+              <span class="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 font-semibold">${l.newValue || '(ว่าง)'}</span>
+            </div>
+            <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <span class="text-gray-500">แก้ไขโดย: <strong class="text-gray-700">${l.changedBy || '-'}</strong></span>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="closeChangeLogModal(); openAwardInSheet('${l.awardId}')" class="px-2.5 py-1 rounded-lg border border-psu/30 text-psu hover:bg-psu-50 font-semibold transition-colors">
+                  ไปที่รางวัลนี้
+                </button>
+                ${!isAck ? `
+                  <button type="button" onclick="ackChangeLog('${l.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition-colors">
+                    รับทราบแล้ว
+                  </button>
+                ` : `<span class="text-emerald-600 font-semibold"><i class="fa-solid fa-check mr-0.5"></i>รับทราบแล้ว</span>`}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function ackChangeLog(logId) {
+      const log = state.changeLogs.find(l => l.id === logId);
+      if (log) log.acknowledged = 'true';
+      renderChangeLogBadge();
+      renderChangeLogList();
+      await apiCall('ackChangeLog', { id: logId });
+    }
+
+    async function ackAllChangeLogs() {
+      state.changeLogs.forEach(l => { l.acknowledged = 'true'; });
+      renderChangeLogBadge();
+      renderChangeLogList();
+      await apiCall('ackChangeLog', { id: 'ALL' });
+      showToast('กดรับทราบรายการแจ้งเตือนทั้งหมดแล้ว');
     }
 
     // ==========================================
@@ -2293,10 +2400,32 @@
     async function inlineUpdate(id, field, value) {
       const rec = state.recipients.find(r => r.id === id);
       if (rec) {
+        const oldValue = rec[field] || '';
+        if (String(oldValue) === String(value || '')) return;
         rec[field] = value;
-        await apiCall('updateRecipient', { id, field, value });
+
+        const award = state.awards.find(a => a.id === rec.awardId);
+        const userObj = getAllUsersList().find(u => u.email === state.currentRole);
+        const changedBy = state.currentRole === 'ADMIN' ? 'Super Admin' : (userObj ? userObj.name : state.currentRole);
+
+        state.changeLogs.push({
+          id: 'LOG' + Date.now(),
+          timestamp: new Date().toISOString(),
+          awardId: rec.awardId,
+          awardCode: award ? award.code : '',
+          recipientId: rec.id,
+          recipientName: `${rec.firstName || ''} ${rec.lastName || ''}`.trim(),
+          field,
+          oldValue,
+          newValue: value,
+          changedBy,
+          acknowledged: 'false'
+        });
+        renderChangeLogBadge();
+
+        await apiCall('updateRecipient', { id, field, value, changedBy });
         renderDashboard();
-        showToast('บันทึกการแก้ไขแล้ว', 'info');
+        showToast('บันทึกการแก้ไขและแจ้งเตือนทีมกราฟิกแล้ว', 'info');
       }
     }
 
