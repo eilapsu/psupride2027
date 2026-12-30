@@ -1484,11 +1484,7 @@
     function populateCoordSelect(selectedEmail = '') {
       const sel = document.getElementById('award-form-coord-select');
       if (!sel) return;
-      const coords = [...new Map(
-        state.awards
-          .filter(a => a.coordinator && a.coordinator.email)
-          .map(a => [a.coordinator.email.toLowerCase(), a.coordinator])
-      ).values()];
+      const coords = getAllUsersList();
       sel.innerHTML = `<option value="__NEW__">+ เพิ่มผู้ประสานงานใหม่...</option>` +
         coords.map(c => `<option value="${c.email}">${c.name} (${c.email})</option>`).join('');
       if (selectedEmail && coords.some(c => c.email.toLowerCase() === selectedEmail.toLowerCase())) {
@@ -1506,7 +1502,7 @@
         document.getElementById('award-form-coord-name').focus();
         return;
       }
-      const match = state.awards.find(a => a.coordinator && a.coordinator.email === email)?.coordinator;
+      const match = getAllUsersList().find(c => c.email.toLowerCase() === email.toLowerCase());
       if (match) {
         document.getElementById('award-form-coord-name').value = match.name || '';
         document.getElementById('award-form-coord-email').value = match.email || '';
