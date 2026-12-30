@@ -259,6 +259,9 @@
             <p class="text-sm text-gray-500">เลือกชื่อรางวัลปลายทาง แล้วอัปโหลดไฟล์เพื่อตรวจสอบและทำความสะอาดข้อมูลก่อนบันทึก</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <button onclick="loadFullDemoData()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition-colors">
+              <i class="fa-solid fa-database mr-1"></i>โหลดข้อมูล Demo (ก-1, ก-4, ก-7, ข-1..4, ค-1)
+            </button>
             <button onclick="loadSampleImportData()" class="px-3.5 py-2 rounded-xl border border-psu/30 bg-psu-50 hover:bg-psu-100 text-psu text-xs font-semibold transition-colors">
               <i class="fa-solid fa-flask mr-1"></i>จำลองข้อมูลนำเข้า (มีคำผิดกฎ)
             </button>
@@ -1692,6 +1695,125 @@
       ];
       renderImportPreview();
       showToast('โหลดข้อมูลตัวอย่างที่มีคำผิดกฎเรียบร้อยแล้ว', 'info');
+    }
+
+    /**
+     * โหลดชุดข้อมูล Demo แบบครบชุดสำหรับรางวัล ก-1, ก-4, ก-7, ข-1, ข-2, ข-3, ข-4, ค-1
+     * เพื่อใช้สาธิตระบบ Dashboard, ตารางรายรางวัล, และหน้ายืนยัน RSVP
+     */
+    async function loadFullDemoData() {
+      const findAward = (code) => state.awards.find(a => String(a.code).trim() === code);
+      const demoSets = [
+        {
+          code: 'ก-1',
+          rows: [
+            { recipientType: 'บุคคล', prefix: '', academicTitle: 'รองศาสตราจารย์', firstName: 'สมชาย', lastName: 'รักเรียน', faculty: 'คณะวิศวกรรมศาสตร์', email: 'somchai.r@psu.ac.th', subAward: 'อาจารย์ตัวอย่างดีเด่น ด้านการเรียนการสอน', campus: 'หาดใหญ่', phone: '081-2345678', note: 'Demo: ได้ 2 รางวัล', rsvp: { status: 'เข้าร่วมงาน', food: 'ทั่วไป (ไทย)' } },
+            { recipientType: 'บุคคล', prefix: '', academicTitle: 'ผู้ช่วยศาสตราจารย์', firstName: 'ณัฐพงศ์', lastName: 'แก้วมณี', faculty: 'คณะวิทยาศาสตร์', email: 'nattapong.k@psu.ac.th', subAward: 'อาจารย์ตัวอย่างรุ่นใหม่ดีเด่น', campus: 'หาดใหญ่', phone: '089-8765432', note: 'Demo: ยังไม่ตอบ' }
+          ]
+        },
+        {
+          code: 'ก-4',
+          rows: [
+            { recipientType: 'บุคคล', prefix: 'นางสาว', academicTitle: '', firstName: 'อรุณี', lastName: 'แสงทอง', faculty: 'สำนักทรัพยากรการเรียนรู้คุณหญิงหลงฯ', email: 'arunee.s@psu.ac.th', subAward: 'ด้านบริการและพัฒนาองค์กร', campus: 'หาดใหญ่', phone: '082-9998877', note: '', rsvp: { status: 'เข้าร่วมงาน', food: 'มังสวิรัติ' } },
+            { recipientType: 'บุคคล', prefix: 'นาย', academicTitle: '', firstName: 'กิตติศักดิ์', lastName: 'พรหมมา', faculty: 'คณะแพทยศาสตร์', email: 'kittisak.p@psu.ac.th', subAward: 'ด้านบริหารจัดการ', campus: 'หาดใหญ่', phone: '086-1122334', note: '', rsvp: { status: 'ไม่เข้าร่วม', food: '' } }
+          ]
+        },
+        {
+          code: 'ก-7',
+          rows: [
+            { recipientType: 'บุคคล', prefix: '', academicTitle: 'ผู้ช่วยศาสตราจารย์', firstName: 'กัลยา', lastName: 'ใจดี', faculty: 'คณะพยาบาลศาสตร์', email: 'kanlaya.j@psu.ac.th', subAward: 'ระดับสามัญอาจารย์ (Scholarly Teacher)', campus: 'ปัตตานี', phone: '084-2233445', note: '', rsvp: { status: 'เข้าร่วมงาน', food: 'ฮาลาล' } },
+            { recipientType: 'บุคคล', prefix: '', academicTitle: 'อาจารย์', firstName: 'ปฐวี', lastName: 'จันทร์สุวรรณ', faculty: 'คณะการบริการและการท่องเที่ยว', email: 'pathawee.j@psu.ac.th', subAward: 'ระดับครูอาจารย์ (Master Teacher)', campus: 'ภูเก็ต', phone: '081-5566778', note: '' }
+          ]
+        },
+        {
+          code: 'ข-1',
+          rows: [
+            { recipientType: 'บุคคล', prefix: '', academicTitle: 'ศาสตราจารย์', firstName: 'สุดารัตน์', lastName: 'พูลสวัสดิ์', faculty: 'คณะแพทยศาสตร์', email: 'sudarat.p@psu.ac.th', subAward: 'The Blue Jacket 2027', campus: 'หาดใหญ่', phone: '086-5554321', note: '', rsvp: { status: 'เข้าร่วมงาน', food: 'เจ' } }
+          ]
+        },
+        {
+          code: 'ข-2',
+          rows: [
+            { recipientType: 'บุคคล', prefix: '', academicTitle: 'รองศาสตราจารย์', firstName: 'สมชาย', lastName: 'รักเรียน', faculty: 'คณะวิศวกรรมศาสตร์', email: 'somchai.r@psu.ac.th', subAward: 'กลุ่มวิทยาศาสตร์และเทคโนโลยี', campus: 'หาดใหญ่', phone: '081-2345678', note: 'Demo: ได้ 2 รางวัล', rsvp: { status: 'เข้าร่วมงาน', food: 'ทั่วไป (ไทย)' } }
+          ]
+        },
+        {
+          code: 'ข-3',
+          rows: [
+            { recipientType: 'บุคคล', prefix: '', academicTitle: 'รองศาสตราจารย์', firstName: 'วิชัย', lastName: 'เจริญสุข', faculty: 'คณะศิลปศาสตร์', email: 'wichai.c@psu.ac.th', subAward: 'กลุ่มมนุษยศาสตร์และสังคมศาสตร์', campus: 'หาดใหญ่', phone: '081-7776655', note: '', rsvp: { status: 'เข้าร่วมงาน', food: 'ทั่วไป (ไทย)' } }
+          ]
+        },
+        {
+          code: 'ข-4',
+          rows: [
+            { recipientType: 'บุคคล', prefix: '', academicTitle: 'อาจารย์', firstName: 'ฟาริดา', lastName: 'มะลี', faculty: 'คณะวิทยาศาสตร์และเทคโนโลยี', email: 'farida.m@psu.ac.th', subAward: 'รางวัลนักวิจัยรุ่นใหม่ดีเด่น', campus: 'ปัตตานี', phone: '084-1112233', note: '' }
+          ]
+        },
+        {
+          code: 'ค-1',
+          rows: [
+            { recipientType: 'หน่วยงาน', prefix: '', academicTitle: '', firstName: 'สโมสรนักศึกษาคณะวิศวกรรมศาสตร์', lastName: '', faculty: 'คณะวิศวกรรมศาสตร์', email: 'smo.eng@psu.ac.th', subAward: 'รางวัลนักศึกษา/องค์กรนักศึกษาดีเด่น', campus: 'หาดใหญ่', phone: '074-287000', note: 'Demo: ประเภทหน่วยงาน', rsvp: { status: 'เข้าร่วมงาน', food: 'ทั่วไป (ไทย)' } }
+          ]
+        }
+      ];
+
+      let addedCount = 0;
+      const now = Date.now();
+      for (const set of demoSets) {
+        const award = findAward(set.code);
+        if (!award) continue;
+        const newRecs = set.rows.map((r, i) => ({
+          id: `DEMO-${set.code}-${now}-${i}`,
+          awardId: award.id,
+          recipientType: r.recipientType,
+          prefix: r.prefix,
+          academicTitle: r.academicTitle,
+          firstName: r.firstName,
+          lastName: r.lastName,
+          faculty: r.faculty,
+          email: r.email,
+          awardName: award.name,
+          subAward: r.subAward,
+          campus: r.campus,
+          phone: r.phone,
+          note: r.note
+        }));
+        state.recipients.push(...newRecs);
+        await apiCall('importRecipients', { awardId: award.id, recipients: newRecs });
+
+        // บันทึกคำตอบ RSVP ตัวอย่างถ้ามี
+        for (let i = 0; i < set.rows.length; i++) {
+          const r = set.rows[i];
+          if (r.rsvp) {
+            const recId = newRecs[i].id;
+            state.rsvpMap[recId] = {
+              status: r.rsvp.status,
+              food: r.rsvp.food,
+              phone: r.phone,
+              note: r.note,
+              companions: [],
+              delegates: []
+            };
+            await apiCall('saveRsvp', {
+              ids: [recId],
+              status: r.rsvp.status,
+              food: r.rsvp.food,
+              phone: r.phone,
+              note: r.note,
+              companions: [],
+              delegates: []
+            });
+          }
+        }
+        addedCount += newRecs.length;
+      }
+
+      renderAll();
+      if (addedCount > 0) {
+        showToast(`โหลดข้อมูล Demo สำเร็จจำนวน ${addedCount} รายการ (กลับไปดูที่ Tab 1 Dashboard ได้เลยครับ)`);
+      } else {
+        showToast('ไม่พบรหัสรางวัล ก-1, ก-4, ก-7, ข-1..4, ค-1 ในคลังรางวัล', 'warning');
+      }
     }
 
     function renderImportPreview() {
