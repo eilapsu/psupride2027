@@ -157,9 +157,9 @@
             <span id="changelog-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center leading-none shadow-sm">0</span>
           </button>
           <div class="flex items-center gap-1.5 bg-gray-50 border border-gray-200 rounded-lg px-2 py-1">
-            <span class="text-gray-500 font-medium"><i class="fa-solid fa-user-shield mr-1"></i>มุมมองสิทธิ์:</span>
+            <span class="text-gray-500 font-medium"><i class="fa-solid fa-user-shield"></i></span>
             <select id="role-switcher" onchange="handleRoleChange()" class="bg-transparent font-medium text-psu focus:outline-none cursor-pointer">
-              <option value="ADMIN">Super Admin (แก้ได้ทุกรางวัล)</option>
+              <option value="ADMIN">Super Admin</option>
               <!-- Populated dynamically with coordinators -->
             </select>
           </div>
@@ -1185,9 +1185,8 @@
     function populateRoleSwitcher() {
       const sel = document.getElementById('role-switcher');
       const users = getAllUsersList();
-      const roleLabels = { ADMIN: 'Admin', COORDINATOR: 'ผู้ประสานงาน', VIEWER: 'ผู้ดูข้อมูล' };
-      sel.innerHTML = `<option value="ADMIN">Super Admin (แก้ได้ทุกรางวัล)</option>` +
-        users.map(u => `<option value="${u.email}">${roleLabels[u.role] || 'ผู้ดูข้อมูล'}: ${u.name || u.email}</option>`).join('');
+      sel.innerHTML = `<option value="ADMIN">Super Admin</option>` +
+        users.map(u => `<option value="${u.email}">${u.name || u.email}</option>`).join('');
       if (state.currentRole !== 'ADMIN' && users.some(u => u.email === state.currentRole)) {
         sel.value = state.currentRole;
       }
