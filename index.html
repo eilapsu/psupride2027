@@ -253,6 +253,54 @@
               </button>
             </div>
           </div>
+
+          <div id="award-catalog-list" class="space-y-3">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Right: Import-First Excel Panel -->
+        <div class="lg:col-span-5">
+          <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm sticky top-24 space-y-4">
+            <div>
+              <h3 class="text-base font-bold text-psu font-heading flex items-center gap-2">
+                <i class="fa-solid fa-file-import"></i>
+                <span>นำเข้าไฟล์ Excel / CSV (Import-First)</span>
+              </h3>
+              <p class="text-xs text-gray-500 mt-0.5">เลือกชื่อรางวัลจากคลังก่อน แล้วอัปโหลดไฟล์เพื่อตรวจสอบและทำความสะอาดข้อมูลก่อนบันทึก</p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1.5">1. เลือกรางวัลปลายทาง</label>
+              <select id="import-award-select" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-xs font-medium text-psu focus:ring-2 focus:ring-psu outline-none">
+                <!-- Populated by JS -->
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1.5">2. อัปโหลดไฟล์ Excel (.xlsx, .xls, .csv)</label>
+              <label class="flex flex-col items-center justify-center border-2 border-dashed border-gray-300 hover:border-psu rounded-xl p-5 cursor-pointer bg-gray-50/60 hover:bg-psu-50/30 transition-colors">
+                <i class="fa-solid fa-cloud-arrow-up text-2xl text-psu mb-2"></i>
+                <span class="text-xs font-semibold text-gray-700">คลิกเพื่อเลือกไฟล์ หรือลากไฟล์มาวาง</span>
+                <span class="text-[11px] text-gray-400 mt-0.5">รองรับ .xlsx, .xls, .csv</span>
+                <input type="file" id="excel-file-input" accept=".xlsx,.xls,.csv" onchange="handleExcelUpload(event)" class="hidden">
+              </label>
+            </div>
+
+            <div class="flex gap-2">
+              <button type="button" onclick="loadSampleImportData()" class="flex-1 px-3 py-2 rounded-xl border border-psu text-psu hover:bg-psu-50 text-xs font-semibold transition-colors">
+                <i class="fa-solid fa-flask mr-1"></i>จำลองข้อมูลนำเข้า (มีคำผิดกฎ)
+              </button>
+              <button type="button" onclick="downloadImportTemplate()" class="px-3 py-2 rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-50 text-xs font-semibold transition-colors">
+                <i class="fa-solid fa-download mr-1"></i>เทมเพลต
+              </button>
+            </div>
+
+            <div class="bg-gray-50 border border-gray-200 rounded-xl p-3 text-[11px] text-gray-600 leading-relaxed">
+              <div class="font-bold text-gray-700 mb-1">คอลัมน์หลักด้านซ้ายสุด:</div>
+              ประเภทผู้รับ (บุคคล/หน่วยงาน), คำนำหน้า, ตำแหน่งทางวิชาการ, ชื่อ (หรือชื่อหน่วยงาน), สกุล, สังกัด, อีเมล, ชื่อรางวัล, รางวัลที่ได้รับ
+            </div>
+          </div>
         </div>
       </div>
 
@@ -495,6 +543,69 @@
               <option value="หน่วยงาน">หน่วยงาน</option>
             </select>
           </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">วิทยาเขต</label>
+            <select id="rec-form-campus" class="w-full border border-gray-300 rounded-xl px-3 py-2 outline-none">
+              <option value="หาดใหญ่">หาดใหญ่</option>
+              <option value="ปัตตานี">ปัตตานี</option>
+              <option value="ภูเก็ต">ภูเก็ต</option>
+              <option value="สุราษฎร์ธานี">สุราษฎร์ธานี</option>
+              <option value="ตรัง">ตรัง</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">คำนำหน้า</label>
+            <input type="text" id="rec-form-prefix" placeholder="นาย / นาง / นางสาว" class="w-full border border-gray-300 rounded-xl px-3 py-2 outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">ตำแหน่งทางวิชาการ</label>
+            <input type="text" id="rec-form-academic" placeholder="ศาสตราจารย์ / รองศาสตราจารย์..." class="w-full border border-gray-300 rounded-xl px-3 py-2 outline-none">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">ชื่อ (หรือชื่อหน่วยงาน) *</label>
+            <input type="text" id="rec-form-fname" required class="w-full border border-gray-300 rounded-xl px-3 py-2 outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">สกุล</label>
+            <input type="text" id="rec-form-lname" class="w-full border border-gray-300 rounded-xl px-3 py-2 outline-none">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">คณะ/สังกัด *</label>
+            <input type="text" id="rec-form-faculty" required class="w-full border border-gray-300 rounded-xl px-3 py-2 outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">อีเมล</label>
+            <input type="email" id="rec-form-email" class="w-full border border-gray-300 rounded-xl px-3 py-2 outline-none">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-700 mb-1">รางวัลที่ได้รับ / ประเภท / ผลงาน</label>
+          <input type="text" id="rec-form-subaward" class="w-full border border-gray-300 rounded-xl px-3 py-2 outline-none">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">เบอร์ติดต่อ</label>
+            <input type="text" id="rec-form-phone" class="w-full border border-gray-300 rounded-xl px-3 py-2 outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">หมายเหตุ</label>
+            <input type="text" id="rec-form-note" class="w-full border border-gray-300 rounded-xl px-3 py-2 outline-none">
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-gray-200">
+          <button type="button" onclick="closeRecipientModal()" class="px-4 py-2 rounded-xl border border-gray-300 text-gray-700 text-sm font-medium hover:bg-gray-50">ยกเลิก</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-psu text-white text-sm font-semibold hover:bg-psu-light">บันทึก</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Modal: Manage Users / Viewers / Coordinators -->
   <div id="users-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-xl">
