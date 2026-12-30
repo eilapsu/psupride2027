@@ -1070,6 +1070,16 @@
     function applyLoggedInUser(user) {
       state.authUser = user;
       state.currentRole = user.role === 'ADMIN' ? 'ADMIN' : user.email;
+      const roleSel = document.getElementById('role-switcher');
+      if (roleSel) {
+        if (state.currentRole !== 'ADMIN' && ![...roleSel.options].some(o => o.value === state.currentRole)) {
+          const opt = document.createElement('option');
+          opt.value = state.currentRole;
+          opt.textContent = user.name || user.email;
+          roleSel.appendChild(opt);
+        }
+        roleSel.value = state.currentRole;
+      }
       const overlay = document.getElementById('login-overlay');
       if (overlay) overlay.classList.add('hidden');
       const swWrap = document.getElementById('role-switcher-wrap');
@@ -1149,6 +1159,12 @@
     function handleStaffLogout() {
       sessionStorage.removeItem('psu_award_user');
       state.authUser = null;
+      state.currentRole = 'ADMIN';
+      const roleSel = document.getElementById('role-switcher');
+      if (roleSel) roleSel.value = 'ADMIN';
+      const logoutBtn = document.getElementById('logout-btn');
+      if (logoutBtn) logoutBtn.classList.add('hidden');
+      document.getElementById('login-email').value = '';
       document.getElementById('login-pin').value = '';
       showLoginOverlay();
       showToast('ออกจากระบบเรียบร้อยแล้ว', 'info');
