@@ -945,11 +945,13 @@
       });
       (state.coordinators || []).forEach(c => {
         if (c && c.email) {
-          map.set(c.email.toLowerCase(), {
+          const k = c.email.toLowerCase();
+          const prev = map.get(k);
+          map.set(k, {
             email: c.email,
-            name: c.name || '',
-            phone: c.phone || '',
-            role: c.role || 'VIEWER'
+            name: c.name || (prev ? prev.name : ''),
+            phone: c.phone || (prev ? prev.phone : ''),
+            role: c.role || (prev ? prev.role : 'VIEWER')
           });
         }
       });
@@ -1026,11 +1028,23 @@
           <td class="p-2.5 text-gray-600">${u.email}</td>
           <td class="p-2.5 text-gray-500">${u.phone || '-'}</td>
           <td class="p-2.5"><span class="px-2 py-0.5 rounded-full border text-[10px] font-semibold ${roleBadges[u.role] || roleBadges.VIEWER}">${roleNames[u.role] || roleNames.VIEWER}</span></td>
-          <td class="p-2.5 text-center">
+          <td class="p-2.5 text-center whitespace-nowrap">
+            <button onclick="editUser('${u.email}')" class="text-psu hover:text-psu-light p-1 mr-1" title="แก้ไข"><i class="fa-solid fa-pen-to-square"></i></button>
             <button onclick="deleteUser('${u.email}')" class="text-red-500 hover:text-red-700 p-1" title="ลบ"><i class="fa-solid fa-trash-can"></i></button>
           </td>
         </tr>
       `).join('');
+    }
+
+    function editUser(email) {
+      const u = getAllUsersList().find(x => x.email.toLowerCase() === email.toLowerCase());
+      if (!u) return;
+      document.getElementById('user-form-name').value = u.name || '';
+      document.getElementById('user-form-email').value = u.email || '';
+      document.getElementById('user-form-phone').value = u.phone || '';
+      document.getElementById('user-form-role').value = u.role || 'VIEWER';
+      document.getElementById('user-form-name').focus();
+      showToast(`ดึงข้อมูลของ ${u.name || u.email} ขึ้นมาแก้ไขแล้ว`, 'info');
     }
 
     async function saveUserForm(e) {
