@@ -208,6 +208,11 @@
           </div>
         </div>
 
+        <!-- Category Summary & Filter Cards -->
+        <div id="catalog-category-tabs" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <!-- Rendered by JS -->
+        </div>
+
         <div id="award-catalog-list" class="space-y-2">
           <!-- Rendered by JS (Compact 2-line cards) -->
         </div>
@@ -661,12 +666,49 @@
     let state = {
       currentRole: 'ADMIN',
       dashboardView: 'summary', // 'summary' | 'registration'
+      catalogFilter: 'ALL', // 'ALL' | 'ก' | 'ข' | 'ค' | 'ง'
       awards: [],
       coordinators: [],
       recipients: [],
       rsvpMap: {}, // key: recipientId
       importBuffer: [],
       tempAwardItems: []
+    };
+
+    // ข้อมูลหมวดหมู่รางวัลและโทนสีสำหรับแยกแยะ
+    const CATEGORY_META = {
+      'ก': {
+        label: 'รางวัลบุคลากร',
+        badge: 'bg-psu text-white',
+        border: 'border-l-4 border-l-psu',
+        cardActive: 'border-psu bg-psu-50 ring-2 ring-psu/20',
+        cardIdle: 'border-gray-200 bg-white hover:border-psu/50',
+        dot: 'bg-psu'
+      },
+      'ข': {
+        label: 'รางวัลนักวิจัยและนวัตกรรม',
+        badge: 'bg-emerald-600 text-white',
+        border: 'border-l-4 border-l-emerald-500',
+        cardActive: 'border-emerald-500 bg-emerald-50 ring-2 ring-emerald-500/20',
+        cardIdle: 'border-gray-200 bg-white hover:border-emerald-300',
+        dot: 'bg-emerald-500'
+      },
+      'ค': {
+        label: 'รางวัลนักศึกษาดีเด่น',
+        badge: 'bg-indigo-600 text-white',
+        border: 'border-l-4 border-l-indigo-500',
+        cardActive: 'border-indigo-500 bg-indigo-50 ring-2 ring-indigo-500/20',
+        cardIdle: 'border-gray-200 bg-white hover:border-indigo-300',
+        dot: 'bg-indigo-500'
+      },
+      'ง': {
+        label: 'รางวัลอื่นๆ',
+        badge: 'bg-amber-600 text-white',
+        border: 'border-l-4 border-l-amber-500',
+        cardActive: 'border-amber-500 bg-amber-50 ring-2 ring-amber-500/20',
+        cardIdle: 'border-gray-200 bg-white hover:border-amber-300',
+        dot: 'bg-amber-500'
+      }
     };
 
     /**
@@ -1206,17 +1248,87 @@
     // ==========================================
     // TAB 2: AWARD CATALOG & COMPACT 2-LINE VIEW
     // ==========================================
+    function setCatalogFilter(cat) {
+      state.catalogFilter = cat;
+      renderCatalog();
+    }
+
+    function renderCatalogCategoryTabs() {
+      const container = document.getElementById('catalog-category-tabs');
+      if (!container) return;
+
+      const totalAwards = state.awards.length;
+      const totalRecs = state.recipients.length;
+      const cats = ['ก', 'ข', 'ค'];
+      // หากมีหมวด ง ในข้อมูลให้แสดงด้วย
+      if (state.awards.some(a => (a.category || String(a.code || '').split('-')[0].trim()) === 'ง')) {
+        cats.push('ง');
+      }
+
+      const allActive = state.catalogFilter === 'ALL';
+      let html = `
+        <button type="button" onclick="setCatalogFilter('ALL')"
+          class="text-left p-3 rounded-xl border transition-all ${allActive ? 'border-gray-800 bg-gray-900 text-white shadow-sm' : 'border-gray-200 bg-white hover:border-gray-400 text-gray-800'}">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold font-heading">ทั้งหมด</span>
+            <span class="text-lg font-bold font-heading leading-none">${totalAwards}</span>
+          </div>
+          <div class="text-[11px] mt-1 ${allActive ? 'text-gray-300' : 'text-gray-500'}">รวมทุกหมวด &bull; ${totalRecs} รายการ</div>
+        </button>
+      `;
+
+      cats.forEach(cat => {
+        const meta = CATEGORY_META[cat] || CATEGORY_META['ง'];
+        const catAwards = state.awards.filter(a => (a.category || String(a.code || '').split('-')[0].trim()) === cat);
+        const catAwardIds = new Set(catAwards.map(a => a.id));
+        const catRecsCount = state.recipients.filter(r => catAwardIds.has(r.awardId)).length;
+        const isActive = state.catalogFilter === cat;
+
+        html += `
+          <button type="button" onclick="setCatalogFilter('${cat}')"
+            class="text-left p-3 rounded-xl border transition-all ${isActive ? meta.cardActive + ' shadow-sm' : meta.cardIdle}">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-5 h-5 rounded-md ${meta.badge} text-[11px] font-bold flex items-center justify-center shrink-0">${cat}</span>
+                <span class="text-xs font-bold font-heading text-gray-900 truncate">${meta.label}</span>
+              </div>
+              <span class="text-lg font-bold font-heading leading-none text-gray-900 shrink-0">${catAwards.length}</span>
+            </div>
+            <div class="text-[11px] text-gray-500 mt-1">${catAwards.length} รางวัล &bull; ${catRecsCount} รายการ</div>
+          </button>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
     function renderCatalog() {
+      renderCatalogCategoryTabs();
       const list = document.getElementById('award-catalog-list');
-      list.innerHTML = state.awards.map((a, idx) => {
+      const filtered = state.awards
+        .map((a, idx) => ({ a, idx }))
+        .filter(({ a }) => {
+          if (state.catalogFilter === 'ALL') return true;
+          const cat = a.category || (a.code ? String(a.code).split('-')[0].trim() : 'ก');
+          return cat === state.catalogFilter;
+        });
+
+      if (!filtered.length) {
+        list.innerHTML = `<div class="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-8 text-center text-sm text-gray-400">ยังไม่มีรายการรางวัลในหมวดนี้</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(({ a, idx }) => {
         const editable = canEditAward(a);
+        const cat = a.category || (a.code ? String(a.code).split('-')[0].trim() : 'ก');
+        const meta = CATEGORY_META[cat] || CATEGORY_META['ก'];
         const count = state.recipients.filter(r => r.awardId === a.id).length;
         const itemsHtml = (a.items || []).map(i =>
           `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium ${i.owner === 'ส่วนกลางผลิต' ? 'bg-psu-50 text-psu border border-psu-100' : 'bg-gray-100 text-gray-600 border border-gray-200'}">${i.name} (${i.owner === 'ส่วนกลางผลิต' ? 'ส่วนกลาง' : 'ทำเอง'})</span>`
         ).join('');
 
         return `
-          <div class="bg-white border border-gray-200 rounded-xl px-3.5 py-2.5 shadow-sm hover:border-psu/40 transition-colors">
+          <div class="bg-white border border-gray-200 ${meta.border} rounded-xl px-3.5 py-2.5 shadow-sm hover:border-psu/40 transition-colors">
             <div class="flex items-center gap-3">
               <!-- รหัส + ปุ่มสลับลำดับ -->
               <div class="flex items-center gap-1.5 shrink-0">
@@ -1226,7 +1338,7 @@
                     <button onclick="moveAward(${idx}, 1)" ${idx === state.awards.length - 1 ? 'disabled class="text-gray-200 text-[10px]"' : 'class="text-gray-400 hover:text-psu text-[10px]"'} title="เลื่อนลง"><i class="fa-solid fa-chevron-down"></i></button>
                   </div>
                 ` : ''}
-                <span class="min-w-[42px] text-center px-2 py-1 rounded-lg bg-psu text-white font-bold text-xs font-heading">${a.code}</span>
+                <span class="min-w-[42px] text-center px-2 py-1 rounded-lg ${meta.badge} font-bold text-xs font-heading">${a.code}</span>
               </div>
 
               <!-- ข้อมูลหลัก 2 บรรทัดกระชับ -->
