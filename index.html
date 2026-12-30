@@ -661,7 +661,7 @@
      * - หากต้องการใช้ข้อมูลจริง ให้เปลี่ยน USE_MOCK เป็น false และวาง Web App URL ใน API_URL
      */
     const USE_MOCK = false;
-    const API_URL = 'https://script.google.com/macros/s/AKfycbwnq8FnaFozCO1FkoJcA6X78uWm5eQL0o8UQcbfNTTLiJJGIR9bnVZuaJxb5MBTl8CTKw/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzVJKGU_sHDbcq4xrTHrYjTeF0yiC4DCtEV0sNJc3TwwDt0MWIMADaivb66sgbwDvKRzA/exec';
 
     // ตัวเลือกของรางวัลมาตรฐาน
     const DEFAULT_AWARD_ITEMS = [
@@ -1422,11 +1422,16 @@
         ).join('');
 
         return `
-          <div class="bg-white border border-gray-200 ${meta.border} rounded-xl px-3.5 py-2.5 shadow-sm hover:border-psu/40 transition-colors">
+          <div
+            ${editable ? `draggable="true" ondragstart="handleAwardDragStart(event, ${idx})" ondragover="handleAwardDragOver(event)" ondragleave="handleAwardDragLeave(event)" ondrop="handleAwardDrop(event, ${idx})" ondragend="handleAwardDragEnd(event)"` : ''}
+            class="award-card bg-white border border-gray-200 ${meta.border} rounded-xl px-3.5 py-2.5 shadow-sm hover:border-psu/40 transition-all ${editable ? 'cursor-default' : ''}">
             <div class="flex items-center gap-3">
-              <!-- รหัส + ปุ่มสลับลำดับ -->
+              <!-- จับลาก (Drag Handle) + รหัส + ปุ่มสลับลำดับ -->
               <div class="flex items-center gap-1.5 shrink-0">
                 ${editable ? `
+                  <span class="text-gray-300 hover:text-psu cursor-grab active:cursor-grabbing px-0.5" title="ลากเพื่อสลับลำดับ">
+                    <i class="fa-solid fa-grip-vertical text-sm"></i>
+                  </span>
                   <div class="flex flex-col leading-none">
                     <button onclick="moveAward(${idx}, -1)" ${idx === 0 ? 'disabled class="text-gray-200 text-[10px]"' : 'class="text-gray-400 hover:text-psu text-[10px]"'} title="เลื่อนขึ้น"><i class="fa-solid fa-chevron-up"></i></button>
                     <button onclick="moveAward(${idx}, 1)" ${idx === state.awards.length - 1 ? 'disabled class="text-gray-200 text-[10px]"' : 'class="text-gray-400 hover:text-psu text-[10px]"'} title="เลื่อนลง"><i class="fa-solid fa-chevron-down"></i></button>
@@ -1464,8 +1469,7 @@
         `;
       }).join('');
     }
-
-    function moveAward(idx, dir) {
+    async function moveAward(idx, dir) {
       const target = idx + dir;
       if (target < 0 || target >= state.awards.length) return;
       [state.awards[idx], state.awards[target]] = [state.awards[target], state.awards[idx]];
@@ -1473,7 +1477,52 @@
       renderCatalog();
       populateAwardSelects();
       renderDashboard();
-      showToast('สลับลำดับและรันรหัสใหม่เรียบร้อยแล้ว', 'info');
+      await apiCall('reorderAwards', { awards: state.awards });
+      showToast('สลับลำดับ รันรหัสใหม่ และบันทึกลง Google Sheets แล้ว', 'info');
+    }
+
+    // --- Drag & Drop Reorder Logic ---
+    let draggedAwardIdx = null;
+
+    function handleAwardDragStart(e, idx) {
+      draggedAwardIdx = idx;
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', String(idx));
+      e.currentTarget.classList.add('opacity-50', 'scale-[0.99]');
+    }
+
+    function handleAwardDragOver(e) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      e.currentTarget.classList.add('ring-2', 'ring-psu', 'bg-psu-50/40');
+    }
+
+    function handleAwardDragLeave(e) {
+      e.currentTarget.classList.remove('ring-2', 'ring-psu', 'bg-psu-50/40');
+    }
+    async function handleAwardDrop(e, targetIdx) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('ring-2', 'ring-psu', 'bg-psu-50/40');
+      if (draggedAwardIdx === null || draggedAwardIdx === targetIdx) return;
+
+      const [movedItem] = state.awards.splice(draggedAwardIdx, 1);
+      // ถ้าลากลงไปไกลๆ หลังตัดตัวเดิมออก index ปลายทางยังคงแทรกได้ถูกต้องตามตำแหน่งที่วาง
+      state.awards.splice(targetIdx, 0, movedItem);
+      draggedAwardIdx = null;
+
+      renumberAwardsByCategory();
+      renderCatalog();
+      populateAwardSelects();
+      renderDashboard();
+      await apiCall('reorderAwards', { awards: state.awards });
+      showToast('ย้ายตำแหน่ง รันรหัสใหม่ และบันทึกลง Google Sheets แล้ว', 'info');
+    }
+
+    function handleAwardDragEnd(e) {
+      draggedAwardIdx = null;
+      document.querySelectorAll('.award-card').forEach(el => {
+        el.classList.remove('opacity-50', 'scale-[0.99]', 'ring-2', 'ring-psu', 'bg-psu-50/40');
+      });
     }
 
     /**
