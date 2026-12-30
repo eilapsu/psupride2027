@@ -560,55 +560,30 @@
             </select>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label class="block text-[11px] text-gray-500 mb-1">ชื่อ-สกุล *</label>
-              <input type="text" id="award-form-coord-name" required class="w-full border border-gray-300 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-psu">
-            </div>
-            <div>
-              <label class="block text-[11px] text-gray-500 mb-1">อีเมล *</label>
-              <input type="email" id="award-form-coord-email" required class="w-full border border-gray-300 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-psu">
-            </div>
-            <div>
-              <label class="block text-[11px] text-gray-500 mb-1">เบอร์ติดต่อ</label>
-              <input type="text" id="award-form-coord-phone" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-psu">
-            </div>
-          </div>
-        </div>
-
-        <div class="flex justify-end gap-2 pt-4 border-t border-gray-200">
-          <button type="button" onclick="closeAwardModal()" class="px-4 py-2 rounded-xl border border-gray-300 text-gray-700 text-sm font-medium hover:bg-gray-50">ยกเลิก</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-psu text-white text-sm font-semibold hover:bg-psu-light">บันทึกข้อมูลรางวัล</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modal: Add Recipient -->
-  <div id="recipient-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-xl">
-      <div class="p-5 border-b border-gray-200 flex items-center justify-between">
-        <h3 id="recipient-modal-title" class="text-lg font-bold text-psu font-heading">เพิ่มผู้รับรางวัล / หน่วยงาน</h3>
-        <button onclick="closeRecipientModal()" class="text-gray-400 hover:text-gray-600 p-1"><i class="fa-solid fa-xmark text-xl"></i></button>
-      </div>
-      <form id="recipient-form" onsubmit="saveNewRecipient(event)" class="p-5 space-y-3 text-sm">
-        <input type="hidden" id="rec-form-id">
-        <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-gray-700 mb-1">ประเภทผู้รับ</label>
-            <select id="rec-form-type" class="w-full border border-gray-300 rounded-xl px-3 py-2 outline-none">
-              <option value="บุคคล">บุคคล</option>
-              <option value="หน่วยงาน">หน่วยงาน</option>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">คำนำหน้า</label>
+            <select id="rec-form-prefix" class="w-full border border-gray-300 rounded-xl px-3 py-2 outline-none bg-white">
+              <option value="">(ไม่ระบุ)</option>
+              <option value="นาย">นาย</option>
+              <option value="นาง">นาง</option>
+              <option value="นางสาว">นางสาว</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-gray-700 mb-1">วิทยาเขต</label>
-            <select id="rec-form-campus" class="w-full border border-gray-300 rounded-xl px-3 py-2 outline-none">
-              <option value="หาดใหญ่">หาดใหญ่</option>
-              <option value="ปัตตานี">ปัตตานี</option>
-              <option value="ภูเก็ต">ภูเก็ต</option>
-              <option value="สุราษฎร์ธานี">สุราษฎร์ธานี</option>
-              <option value="ตรัง">ตรัง</option>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">ตำแหน่งทางวิชาการ</label>
+            <select id="rec-form-academic" class="w-full border border-gray-300 rounded-xl px-3 py-2 outline-none bg-white">
+              <option value="">(ไม่มี)</option>
+              <option value="ศาสตราจารย์">ศาสตราจารย์</option>
+              <option value="ศาสตราจารย์พิเศษ">ศาสตราจารย์พิเศษ</option>
+              <option value="ศาสตราจารย์เกียรติคุณ">ศาสตราจารย์เกียรติคุณ</option>
+              <option value="รองศาสตราจารย์">รองศาสตราจารย์</option>
+              <option value="ผู้ช่วยศาสตราจารย์">ผู้ช่วยศาสตราจารย์</option>
+              <option value="อาจารย์">อาจารย์</option>
             </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">ยศ / ฐานันดรศักดิ์ (ถ้ามี)</label>
+            <input type="text" id="rec-form-rank" placeholder="เช่น พลตำรวจโท หม่อมหลวง" class="w-full border border-gray-300 rounded-xl px-3 py-2 outline-none">
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
@@ -644,6 +619,19 @@
         <div>
           <label class="block text-xs font-semibold text-gray-700 mb-1">รางวัลที่ได้รับ / ประเภท / ผลงาน</label>
           <input type="text" id="rec-form-subaward" class="w-full border border-gray-300 rounded-xl px-3 py-2 outline-none">
+        </div>
+        <!-- Dynamic Extra Fields (ด้าน / สาขา / ชื่อผลงาน / อาจารย์ใหม่ที่ดูแล ฯลฯ) -->
+        <div class="pt-2 border-t border-gray-100">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <label class="block text-xs font-semibold text-psu">ข้อมูลเพิ่มเติมเฉพาะรางวัล (Dynamic Fields)</label>
+              <p class="text-[10px] text-gray-400">เช่น ด้าน, สาขา, ชื่อผลงาน, ประเภทนักวิจัย หรือรายชื่ออาจารย์ใหม่ที่ดูแล</p>
+            </div>
+            <button type="button" onclick="addRecExtraFieldRow()" class="px-2.5 py-1 rounded-lg bg-psu-50 hover:bg-psu-100 text-psu text-[11px] font-semibold">
+              + เพิ่มหัวข้อ
+            </button>
+          </div>
+          <div id="rec-form-extra-list" class="space-y-2"></div>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -712,6 +700,15 @@
           <div id="rec-detail-note" class="font-bold text-gray-900"></div>
         </div>
 
+        <!-- Dynamic Extra Fields Display -->
+        <div id="rec-detail-extra-wrap" class="hidden bg-sky-50/60 border border-sky-200 rounded-xl p-3.5 text-xs space-y-2">
+          <div class="font-bold text-sky-900 flex items-center gap-1.5">
+            <i class="fa-solid fa-list-ul"></i>
+            <span>ข้อมูลเพิ่มเติมเฉพาะรางวัล</span>
+          </div>
+          <div id="rec-detail-extra-list" class="space-y-1.5"></div>
+        </div>
+
         <!-- Other Awards Received by the Same Person -->
         <div id="rec-detail-other-awards-wrap" class="hidden bg-indigo-50/60 border border-indigo-200 rounded-xl p-3.5 text-xs space-y-2">
           <div class="font-bold text-indigo-800 flex items-center gap-1.5">
@@ -775,7 +772,7 @@
      * - หากต้องการใช้ข้อมูลจริง ให้เปลี่ยน USE_MOCK เป็น false และวาง Web App URL ใน API_URL
      */
     const USE_MOCK = false;
-    const API_URL = 'https://script.google.com/macros/s/AKfycbxraHQj_6ztAng0ioWybFqzD78LNA4-Q0WMnPNHUnh4Cnd64Cce5J0BNCLXYxSTYfwD8w/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbx5iaW0uKWtf5yPk6ZD8KJfw1w_JOMiZtNOOx6FnGdyQdJO-qJHauv8FLMa-6T5Md8Bng/exec';
 
     // ตัวเลือกของรางวัลมาตรฐาน
     const DEFAULT_AWARD_ITEMS = [
@@ -2604,44 +2601,104 @@
             <th class="p-2.5">สังกัด</th>
             <th class="p-2.5">รางวัลที่ได้รับ/ผลงาน</th>
             ${showMagicCol ? '<th class="p-2.5 text-center whitespace-nowrap">Magic Link เชิญตอบรับ</th>' : ''}
-            <th class="p-2.5 text-center w-24">จัดการ</th>
+            <th class="p-2.5 text-center w-24 whitespace-nowrap">จัดการ</th>
           </tr>
         </thead>
         <tbody>
           ${recs.map((r, i) => {
+            const fullName = formatRecipientFullName(r);
             const token = r.token || `PSU-${r.id}`;
-            const titlePart = r.recipientType === 'หน่วยงาน' ? '' : [r.prefix, r.academicTitle].filter(Boolean).join('');
-            const fullName = r.recipientType === 'หน่วยงาน' ? r.firstName : `${titlePart}${r.firstName} ${r.lastName}`.trim();
             return `
-            <tr class="border-b border-gray-100 hover:bg-psu-50/30">
-              <td class="p-2.5 text-center text-gray-500 border-r border-gray-100">${i + 1}</td>
-              <td class="p-2.5 border-r border-gray-100 whitespace-nowrap">${r.recipientType}</td>
-              <td class="p-2.5 border-r border-gray-100 font-semibold text-gray-900">${fullName}</td>
-              <td class="p-2.5 border-r border-gray-100 text-gray-600">${r.faculty || '-'}</td>
-              <td class="p-2.5 border-r border-gray-100 text-gray-600">${r.subAward || '-'}</td>
-              ${showMagicCol ? `
-                <td class="p-2 border-r border-gray-100 whitespace-nowrap text-center">
-                  <div class="inline-flex items-center gap-1">
-                    <button onclick="generateAndCopyMagicLink('${r.id}')" class="px-2 py-1 rounded-lg bg-psu-50 hover:bg-psu-100 text-psu text-[11px] font-semibold transition-colors" title="สร้างและคัดลอกลิงก์ (${token})">
-                      <i class="fa-solid fa-link mr-1"></i>Copy
-                    </button>
-                    <button onclick="sendMagicLinkEmail('${r.id}')" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-semibold transition-colors" title="ส่งอีเมลเชิญตอบรับ">
-                      <i class="fa-solid fa-paper-plane mr-1"></i>ส่งเมล
-                    </button>
-                  </div>
+              <tr class="border-b border-gray-100 hover:bg-psu-50/30 transition-colors">
+                <td class="p-2.5 text-center text-gray-500 border-r border-gray-100">${i + 1}</td>
+                <td class="p-2.5 whitespace-nowrap border-r border-gray-100">
+                  <span class="px-2 py-0.5 rounded bg-gray-100 text-gray-700 font-medium">${r.recipientType || 'บุคคล'}</span>
                 </td>
-              ` : ''}
-              <td class="p-2 text-center whitespace-nowrap">
-                <button onclick="openRecipientDetailModal('${r.id}')" class="text-psu hover:text-psu-light p-1 mr-1" title="ดูรายละเอียด"><i class="fa-solid fa-eye"></i></button>
-                ${editable ? `
-                  <button onclick="openRecipientModal('${r.id}')" class="text-gray-600 hover:text-psu p-1 mr-1" title="แก้ไขข้อมูล"><i class="fa-solid fa-pen-to-square"></i></button>
-                  <button onclick="deleteRecipient('${r.id}')" class="text-red-500 hover:text-red-700 p-1" title="ลบ"><i class="fa-solid fa-trash-can"></i></button>
+                <td class="p-2.5 font-semibold text-gray-900 border-r border-gray-100">${fullName}</td>
+                <td class="p-2.5 text-gray-600 border-r border-gray-100">${r.faculty || '-'}</td>
+                <td class="p-2.5 text-gray-600 border-r border-gray-100">${r.subAward || '-'}</td>
+                ${showMagicCol ? `
+                  <td class="p-2.5 text-center whitespace-nowrap border-r border-gray-100">
+                    <div class="inline-flex items-center gap-1">
+                      <button type="button" onclick="copyMagicLink('${r.id}', '${token}')" class="px-2 py-1 rounded-lg bg-psu-50 hover:bg-psu-100 text-psu text-[11px] font-semibold transition-colors" title="คัดลอกลิงก์ยืนยันเข้าร่วมงาน">
+                        <i class="fa-solid fa-link mr-1"></i>Copy
+                      </button>
+                      <button type="button" onclick="sendMagicLinkEmail('${r.id}', '${token}')" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-semibold transition-colors" title="ส่งอีเมลเชิญตอบรับ">
+                        <i class="fa-solid fa-paper-plane mr-1"></i>ส่งเมล
+                      </button>
+                    </div>
+                  </td>
                 ` : ''}
-              </td>
-            </tr>
-          `}).join('')}
+                <td class="p-2.5 text-center whitespace-nowrap">
+                  <button type="button" onclick="openRecipientDetailModal('${r.id}')" class="text-psu hover:text-psu-light p-1 mr-0.5" title="ดูรายละเอียด"><i class="fa-solid fa-eye"></i></button>
+                  ${editable ? `
+                    <button type="button" onclick="openRecipientModal('${r.id}')" class="text-gray-600 hover:text-psu p-1 mr-0.5" title="แก้ไขข้อมูล"><i class="fa-solid fa-pen-to-square"></i></button>
+                    <button type="button" onclick="deleteRecipient('${r.id}')" class="text-red-500 hover:text-red-700 p-1" title="ลบ"><i class="fa-solid fa-trash-can"></i></button>
+                  ` : ''}
+                </td>
+              </tr>
+            `;
+          }).join('')}
         </tbody>
       `;
+    }
+
+    function copyMagicLink(recId, token) {
+      const url = `${window.location.origin}${window.location.pathname}?token=${encodeURIComponent(token)}`;
+      const ta = document.createElement('textarea');
+      ta.value = url;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('คัดลอก Magic Link สำหรับยืนยันเข้าร่วมงานแล้ว');
+    }
+
+    async function sendMagicLinkEmail(recId, token) {
+      const r = state.recipients.find(x => x.id === recId);
+      if (!r || !r.email) {
+        showToast('ไม่พบอีเมลของผู้รับรางวัลรายนี้', 'warning');
+        return;
+      }
+      const award = state.awards.find(a => a.id === r.awardId);
+      const url = `${window.location.origin}${window.location.pathname}?token=${encodeURIComponent(token)}`;
+      const fullName = formatRecipientFullName(r);
+      const subject = `ขอเชิญยืนยันการเข้ารับรางวัล งานคุณค่าสงขลานครินทร์ ประจำปี 2570 (${award ? award.code : ''})`;
+      const body = `เรียน ${fullName}\n\nขอแสดงความยินดีในโอกาสที่ท่านได้รับรางวัล "${award ? award.name : ''}"\n\nกรุณาคลิกลิงก์ด้านล่างเพื่อตรวจสอบความถูกต้องของชื่อและยืนยันการเข้าร่วมงาน:\n${url}\n\nขอแสดงความนับถือ\nฝ่ายจัดงานคุณค่าสงขลานครินทร์ (Pride of PSU 2027)`;
+
+      if (USE_MOCK) {
+        showToast(`(โหมดจำลอง) ส่งอีเมลเชิญไปยัง ${r.email} เรียบร้อยแล้ว`, 'info');
+        return;
+      }
+      const res = await apiCall('sendInviteEmail', { to: r.email, subject, body });
+      if (res && res.success) {
+        showToast(`ส่งอีเมลเชิญไปยัง ${r.email} เรียบร้อยแล้ว`);
+      }
+    }
+
+    function formatRecipientFullName(r) {
+      if (!r) return '';
+      if (r.recipientType === 'หน่วยงาน') return r.firstName || '';
+      const hasAcadOrRank = Boolean(r.academicTitle || r.rankTitle);
+      const prefixPart = hasAcadOrRank ? '' : (r.prefix || '');
+      const titles = [r.academicTitle, r.rankTitle].filter(Boolean).join(' ');
+      if (titles) {
+        return `${titles} ${r.firstName || ''} ${r.lastName || ''}`.replace(/\s+/g, ' ').trim();
+      }
+      return `${prefixPart}${r.firstName || ''} ${r.lastName || ''}`.replace(/\s+/g, ' ').trim();
+    }
+
+    function addRecExtraFieldRow(key = '', val = '') {
+      const list = document.getElementById('rec-form-extra-list');
+      if (!list) return;
+      const div = document.createElement('div');
+      div.className = 'rec-extra-row grid grid-cols-12 gap-2 items-center';
+      div.innerHTML = `
+        <input type="text" placeholder="หัวข้อ เช่น ด้าน / สาขา / อาจารย์ใหม่" value="${key}" class="extra-key col-span-4 border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs bg-white outline-none focus:ring-1 focus:ring-psu">
+        <input type="text" placeholder="รายละเอียดข้อมูล" value="${val}" class="extra-val col-span-7 border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs bg-white outline-none focus:ring-1 focus:ring-psu">
+        <button type="button" onclick="this.parentElement.remove()" class="col-span-1 text-red-500 hover:text-red-700 text-xs flex items-center justify-center"><i class="fa-solid fa-trash-can"></i></button>
+      `;
+      list.appendChild(div);
     }
 
     function openRecipientDetailModal(id) {
@@ -2649,18 +2706,38 @@
       if (!r) return;
       const award = state.awards.find(a => a.id === r.awardId);
       const editable = canEditAward(award);
-      const titlePart = r.recipientType === 'หน่วยงาน' ? '' : [r.prefix, r.academicTitle].filter(Boolean).join('');
-      const fullName = r.recipientType === 'หน่วยงาน' ? r.firstName : `${titlePart}${r.firstName} ${r.lastName}`.trim();
+      const fullName = formatRecipientFullName(r);
 
       document.getElementById('rec-detail-award-title').textContent = award ? `${award.code} : ${award.name}` : (r.awardName || '-');
       document.getElementById('rec-detail-fullname').textContent = fullName;
       document.getElementById('rec-detail-faculty').textContent = `${r.faculty || '-'}${r.campus ? ` (วิทยาเขต${r.campus})` : ''}`;
       document.getElementById('rec-detail-type').textContent = r.recipientType || '-';
-      document.getElementById('rec-detail-title').textContent = [r.prefix, r.academicTitle].filter(Boolean).join(' ') || '-';
+      document.getElementById('rec-detail-title').textContent = [r.academicTitle, r.rankTitle, r.prefix].filter(Boolean).join(' ') || '-';
       document.getElementById('rec-detail-email').textContent = r.email || '-';
       document.getElementById('rec-detail-phone').textContent = r.phone || '-';
       document.getElementById('rec-detail-subaward').textContent = r.subAward || '-';
       document.getElementById('rec-detail-note').textContent = r.note || '-';
+
+      // แสดงข้อมูลเพิ่มเติมเฉพาะรางวัล (Dynamic Extra Fields)
+      const extraWrap = document.getElementById('rec-detail-extra-wrap');
+      const extraList = document.getElementById('rec-detail-extra-list');
+      let extras = [];
+      if (Array.isArray(r.extraFields)) {
+        extras = r.extraFields;
+      } else if (r.extraJson) {
+        try { extras = JSON.parse(r.extraJson) || []; } catch (e) { extras = []; }
+      }
+      if (extras.length > 0) {
+        extraWrap.classList.remove('hidden');
+        extraList.innerHTML = extras.map(ex => `
+          <div class="bg-white border border-sky-100 rounded-lg px-3 py-2 flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-2">
+            <span class="font-semibold text-sky-800 shrink-0 sm:min-w-[110px]">${ex.key || '-'}:</span>
+            <span class="text-gray-800 break-words">${ex.value || '-'}</span>
+          </div>
+        `).join('');
+      } else {
+        extraWrap.classList.add('hidden');
+      }
 
       // ตรวจสอบว่าคนนี้ได้รับมากกว่า 1 รางวัลหรือไม่ (จับคู่จากอีเมล หรือชื่อ-สกุล)
       const normEmail = (r.email || '').trim().toLowerCase();
@@ -2726,6 +2803,7 @@
         document.getElementById('rec-form-campus').value = r.campus || 'หาดใหญ่';
         document.getElementById('rec-form-prefix').value = r.prefix || '';
         document.getElementById('rec-form-academic').value = r.academicTitle || '';
+        document.getElementById('rec-form-rank').value = r.rankTitle || '';
         document.getElementById('rec-form-fname').value = r.firstName || '';
         document.getElementById('rec-form-lname').value = r.lastName || '';
         document.getElementById('rec-form-faculty').value = r.faculty || '';
@@ -2733,10 +2811,19 @@
         document.getElementById('rec-form-subaward').value = r.subAward || '';
         document.getElementById('rec-form-phone').value = r.phone || '';
         document.getElementById('rec-form-note').value = r.note || '';
+
+        const extraList = document.getElementById('rec-form-extra-list');
+        extraList.innerHTML = '';
+        let extras = [];
+        if (Array.isArray(r.extraFields)) extras = r.extraFields;
+        else if (r.extraJson) { try { extras = JSON.parse(r.extraJson) || []; } catch (e) { extras = []; } }
+        extras.forEach(ex => addRecExtraFieldRow(ex.key, ex.value));
       } else {
         title.textContent = 'เพิ่มผู้รับรางวัล / หน่วยงาน';
         form.reset();
         document.getElementById('rec-form-id').value = '';
+        document.getElementById('rec-form-rank').value = '';
+        document.getElementById('rec-form-extra-list').innerHTML = '';
       }
       document.getElementById('recipient-modal').classList.remove('hidden');
     }
@@ -2746,13 +2833,20 @@
 
     async function saveNewRecipient(e) {
       e.preventDefault();
-      const editId = document.getElementById('rec-form-id').value;
       const awardId = document.getElementById('sheet-award-select').value;
       const award = state.awards.find(a => a.id === awardId);
+      const editId = document.getElementById('rec-form-id').value;
+
+      const extraFields = [...document.querySelectorAll('.rec-extra-row')].map(row => ({
+        key: row.querySelector('.extra-key').value.trim(),
+        value: row.querySelector('.extra-val').value.trim()
+      })).filter(ex => ex.key || ex.value);
+
       const data = {
         recipientType: document.getElementById('rec-form-type').value,
-        prefix: document.getElementById('rec-form-prefix').value.trim(),
-        academicTitle: document.getElementById('rec-form-academic').value.trim(),
+        prefix: document.getElementById('rec-form-prefix').value,
+        academicTitle: document.getElementById('rec-form-academic').value,
+        rankTitle: document.getElementById('rec-form-rank').value.trim(),
         firstName: document.getElementById('rec-form-fname').value.trim(),
         lastName: document.getElementById('rec-form-lname').value.trim(),
         faculty: document.getElementById('rec-form-faculty').value.trim(),
@@ -2760,12 +2854,14 @@
         subAward: document.getElementById('rec-form-subaward').value.trim(),
         campus: document.getElementById('rec-form-campus').value,
         phone: document.getElementById('rec-form-phone').value.trim(),
-        note: document.getElementById('rec-form-note').value.trim()
+        note: document.getElementById('rec-form-note').value.trim(),
+        extraJson: JSON.stringify(extraFields)
       };
 
       if (editId) {
         const rec = state.recipients.find(x => x.id === editId);
         if (!rec) return;
+        rec.extraFields = extraFields;
         const userObj = getAllUsersList().find(u => u.email === state.currentRole);
         const changedBy = state.currentRole === 'ADMIN' ? 'Super Admin' : (userObj ? userObj.name : state.currentRole);
         let changedCount = 0;
@@ -2852,9 +2948,12 @@
     function copySingleForGraphic(id) {
       const r = state.recipients.find(x => x.id === id);
       if (!r) return;
-      const titlePart = r.recipientType === 'หน่วยงาน' ? '' : [r.prefix, r.academicTitle].filter(Boolean).join('');
-      const fullName = r.recipientType === 'หน่วยงาน' ? r.firstName : `${titlePart}${r.firstName} ${r.lastName}`.trim();
-      const text = `${fullName}\n${r.faculty}\n${r.subAward || '-'}`;
+      const fullName = formatRecipientFullName(r);
+      let extras = [];
+      if (Array.isArray(r.extraFields)) extras = r.extraFields;
+      else if (r.extraJson) { try { extras = JSON.parse(r.extraJson) || []; } catch (e) { extras = []; } }
+      const extraLines = extras.map(ex => `${ex.key}: ${ex.value}`).join('\n');
+      const text = [fullName, r.faculty, r.subAward || '', extraLines].filter(Boolean).join('\n');
 
       const ta = document.createElement('textarea');
       ta.value = text;
@@ -2862,7 +2961,7 @@
       ta.select();
       document.execCommand('copy');
       ta.remove();
-      showToast(`คัดลอกข้อมูลของ ${fullName} สำหรับสูจิบัตรแล้ว`);
+      showToast(`คัดลอกข้อมูลของ ${fullName} แล้ว`);
     }
 
     function copyForGraphic() {
