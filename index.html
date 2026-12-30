@@ -191,26 +191,15 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <div class="inline-flex bg-white border border-gray-200 rounded-xl p-1 text-xs font-semibold">
-              <button type="button" id="dash-subtab-onstage" onclick="setDashboardAwardFilter('ONSTAGE')" class="px-3 py-1.5 rounded-lg bg-psu text-white transition-colors">ขึ้นรับบนเวที</button>
-              <button type="button" id="dash-subtab-all" onclick="setDashboardAwardFilter('ALL')" class="px-3 py-1.5 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors">ทั้งหมด</button>
+              <button type="button" id="dash-subtab-all" onclick="setDashboardAwardFilter('ALL')" class="px-3 py-1.5 rounded-lg bg-psu text-white transition-colors">ทั้งหมด</button>
+              <button type="button" id="dash-subtab-onstage" onclick="setDashboardAwardFilter('ONSTAGE')" class="px-3 py-1.5 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors">ขึ้นรับบนเวที</button>
             </div>
             <div id="dashboard-onstage-badge" class="inline-flex items-center gap-1.5 text-xs font-semibold"></div>
           </div>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs">
-            <thead class="bg-gray-50 text-gray-600 border-b border-gray-200">
-              <tr>
-                <th class="p-3 w-16 text-center">รหัส</th>
-                <th class="p-3">ชื่อรางวัล</th>
-                <th class="p-3 text-center w-20">ทั้งหมด</th>
-                <th class="p-3 text-center w-20 text-emerald-700">มา</th>
-                <th class="p-3 text-center w-20 text-red-600">ไม่มา</th>
-                <th class="p-3 text-center w-20 text-amber-600">ยังไม่ตอบ</th>
-                <th class="p-3 w-40">ความคืบหน้า</th>
-                <th class="p-3 text-center w-24">จัดการ</th>
-              </tr>
-            </thead>
+            <thead id="dashboard-onstage-thead" class="bg-gray-50 text-gray-600 border-b border-gray-200"></thead>
             <tbody id="dashboard-onstage-tbody"></tbody>
           </table>
         </div>
@@ -686,7 +675,7 @@
     let state = {
       currentRole: 'ADMIN',
       dashboardView: 'summary', // 'summary' | 'registration'
-      dashboardAwardFilter: 'ONSTAGE', // 'ONSTAGE' | 'ALL'
+      dashboardAwardFilter: 'ALL', // 'ALL' (default) | 'ONSTAGE'
       catalogFilter: 'ALL', // 'ALL' | 'ก' | 'ข' | 'ค' | 'ง'
       awards: [],
       coordinators: [],
@@ -1181,25 +1170,37 @@
       });
 
       kpiEl.innerHTML = `
-        <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
-          <div class="text-xs font-medium text-gray-500">จำนวนหมวดรางวัล</div>
+        <div class="bg-psu-50/60 border border-psu/25 rounded-2xl p-4 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-psu">จำนวนรางวัลทั้งหมด</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-psu text-white font-medium">ภาพรวม</span>
+          </div>
           <div class="text-2xl font-bold text-psu font-heading mt-1">${totalAwards}</div>
-          <div class="text-[11px] text-gray-400 mt-0.5">ขึ้นรับบนเวที ${onStageAwardIds.size} รางวัล</div>
+          <div class="text-[11px] text-gray-500 mt-0.5">ขึ้นรับบนเวที ${onStageAwardIds.size} &bull; ไม่ขึ้นเวที ${totalAwards - onStageAwardIds.size}</div>
         </div>
-        <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
-          <div class="text-xs font-medium text-gray-500">รายการผู้รับทั้งหมด</div>
+        <div class="bg-psu-50/60 border border-psu/25 rounded-2xl p-4 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-psu">จำนวนผู้รับทั้งหมด</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-psu text-white font-medium">ภาพรวม</span>
+          </div>
           <div class="text-2xl font-bold text-gray-900 font-heading mt-1">${totalRecipients}</div>
-          <div class="text-[11px] text-gray-400 mt-0.5">มีสิทธิ์ขึ้นเวที ${onStageRecipients.length} รายการ</div>
+          <div class="text-[11px] text-gray-500 mt-0.5">ขึ้นรับบนเวที ${onStageRecipients.length} &bull; ไม่ขึ้นเวที ${totalRecipients - onStageRecipients.length}</div>
         </div>
-        <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
-          <div class="text-xs font-medium text-gray-500">ยืนยันเข้าร่วมงาน</div>
+        <div class="bg-white border border-emerald-200 rounded-2xl p-4 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-emerald-700">ยืนยันเข้าร่วมงาน</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">ขึ้นรับบนเวที</span>
+          </div>
           <div class="text-2xl font-bold text-emerald-600 font-heading mt-1">${attending}</div>
-          <div class="text-[11px] text-gray-400 mt-0.5">ไม่เข้าร่วม ${declined} รายการ</div>
+          <div class="text-[11px] text-gray-500 mt-0.5">ไม่เข้าร่วม ${declined} รายการ</div>
         </div>
-        <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
-          <div class="text-xs font-medium text-gray-500">รอการตอบรับ</div>
+        <div class="bg-white border border-amber-200 rounded-2xl p-4 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-amber-700">รอการตอบรับ</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 font-medium">ขึ้นรับบนเวที</span>
+          </div>
           <div class="text-2xl font-bold text-amber-500 font-heading mt-1">${pending}</div>
-          <div class="text-[11px] text-gray-400 mt-0.5">จากรางวัลที่ขึ้นรับบนเวที</div>
+          <div class="text-[11px] text-gray-500 mt-0.5">จากผู้มีสิทธิ์ขึ้นเวที ${onStageRecipients.length} รายการ</div>
         </div>
       `;
 
@@ -1273,20 +1274,77 @@
       `;
 
       // ตารางสรุปเฉพาะรางวัลขึ้นรับบนเวที หรือรางวัลทั้งหมด (ตามแท็บย่อย)
-      const displayAwards = state.dashboardAwardFilter === 'ALL'
+      const isAllMode = state.dashboardAwardFilter === 'ALL';
+      const displayAwards = isAllMode
         ? state.awards
         : state.awards.filter(a => a.onStage);
       const displayRecCount = state.recipients.filter(r => displayAwards.some(a => a.id === r.awardId)).length;
       const badgeEl = document.getElementById('dashboard-onstage-badge');
+      const theadEl = document.getElementById('dashboard-onstage-thead');
       const tbodyEl = document.getElementById('dashboard-onstage-tbody');
-      if (badgeEl && tbodyEl) {
+      if (badgeEl && theadEl && tbodyEl) {
         badgeEl.innerHTML = `
           <span class="px-2.5 py-1 rounded-full bg-psu text-white">${displayAwards.length} รางวัล</span>
           <span class="px-2.5 py-1 rounded-full bg-white border border-gray-300 text-gray-700">${displayRecCount} คน</span>
         `;
 
+        if (isAllMode) {
+          theadEl.innerHTML = `
+            <tr>
+              <th class="p-3 w-16 text-center">รหัส</th>
+              <th class="p-3">ชื่อรางวัล</th>
+              <th class="p-3 w-40">ผู้ประสานงาน</th>
+              <th class="p-3 text-center w-28">การขึ้นเวที</th>
+              <th class="p-3 text-center w-24">จำนวนผู้รับ</th>
+              <th class="p-3 w-56">ลักษณะของรางวัล</th>
+              <th class="p-3 text-center w-24">จัดการ</th>
+            </tr>
+          `;
+        } else {
+          theadEl.innerHTML = `
+            <tr>
+              <th class="p-3 w-16 text-center">รหัส</th>
+              <th class="p-3">ชื่อรางวัล</th>
+              <th class="p-3 text-center w-20">ทั้งหมด</th>
+              <th class="p-3 text-center w-20 text-emerald-700">มา</th>
+              <th class="p-3 text-center w-20 text-red-600">ไม่มา</th>
+              <th class="p-3 text-center w-20 text-amber-600">ยังไม่ตอบ</th>
+              <th class="p-3 w-40">ความคืบหน้า</th>
+              <th class="p-3 text-center w-24">จัดการ</th>
+            </tr>
+          `;
+        }
+
         if (!displayAwards.length) {
-          tbodyEl.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-gray-400">ยังไม่มีรายการรางวัลในมุมมองนี้</td></tr>`;
+          tbodyEl.innerHTML = `<tr><td colspan="${isAllMode ? 7 : 8}" class="p-6 text-center text-gray-400">ยังไม่มีรายการรางวัลในมุมมองนี้</td></tr>`;
+        } else if (isAllMode) {
+          tbodyEl.innerHTML = displayAwards.map(a => {
+            const cat = a.category || (a.code ? String(a.code).split('-')[0].trim() : 'ก');
+            const meta = CATEGORY_META[cat] || CATEGORY_META['ก'];
+            const recs = state.recipients.filter(r => r.awardId === a.id);
+            const itemNames = (a.items || []).map(i => i.name).join(' / ') || '-';
+            return `
+              <tr class="border-b border-gray-100 hover:bg-psu-50/30 transition-colors">
+                <td class="p-3 text-center">
+                  <span class="inline-block min-w-[40px] px-2 py-0.5 rounded-md text-[11px] font-bold ${meta.badge}">${a.code}</span>
+                </td>
+                <td class="p-3 font-semibold text-gray-900 text-xs sm:text-sm">${a.name}</td>
+                <td class="p-3 text-gray-600 whitespace-nowrap">${a.coordinator?.name || '-'}</td>
+                <td class="p-3 text-center whitespace-nowrap">
+                  <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold ${a.onStage ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-gray-100 text-gray-500 border border-gray-200'}">
+                    ${a.onStage ? 'ขึ้นเวที' : 'ไม่ขึ้นเวที'}
+                  </span>
+                </td>
+                <td class="p-3 text-center font-bold text-gray-800">${recs.length}</td>
+                <td class="p-3 text-gray-600">${itemNames}</td>
+                <td class="p-3 text-center">
+                  <button onclick="openAwardInSheet('${a.id}')" class="px-2.5 py-1 rounded-lg border border-psu/30 text-psu hover:bg-psu-50 text-[11px] font-semibold whitespace-nowrap transition-colors">
+                    ดูรายชื่อ
+                  </button>
+                </td>
+              </tr>
+            `;
+          }).join('');
         } else {
           tbodyEl.innerHTML = displayAwards.map(a => {
             const cat = a.category || (a.code ? String(a.code).split('-')[0].trim() : 'ก');
@@ -1308,10 +1366,7 @@
                   <span class="inline-block min-w-[40px] px-2 py-0.5 rounded-md text-[11px] font-bold ${meta.badge}">${a.code}</span>
                 </td>
                 <td class="p-3">
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="font-semibold text-gray-900 text-xs sm:text-sm">${a.name}</span>
-                    ${state.dashboardAwardFilter === 'ALL' ? `<span class="text-[10px] px-1.5 py-0.5 rounded-full font-medium ${a.onStage ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-gray-100 text-gray-500 border border-gray-200'}">${a.onStage ? 'ขึ้นเวที' : 'ไม่ขึ้นเวที'}</span>` : ''}
-                  </div>
+                  <div class="font-semibold text-gray-900 text-xs sm:text-sm">${a.name}</div>
                   <div class="text-[11px] text-gray-400 mt-0.5">ผู้ประสานงาน: ${a.coordinator?.name || '-'}</div>
                 </td>
                 <td class="p-3 text-center font-bold text-gray-800">${recs.length}</td>
