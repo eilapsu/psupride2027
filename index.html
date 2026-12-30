@@ -333,11 +333,23 @@
     <!-- ========================================== -->
     <section id="tab-sheet" class="hidden space-y-5">
       <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 shadow-sm">
-        <div class="flex-1 max-w-md">
-          <label class="block text-xs font-semibold text-gray-600 mb-1.5">เลือกรางวัลที่ต้องการดูหรือแก้ไขข้อมูล</label>
-          <select id="sheet-award-select" onchange="renderSheetView()" class="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-sm font-medium text-psu focus:ring-2 focus:ring-psu outline-none">
-            <!-- Populated by JS -->
-          </select>
+        <div class="flex-1 grid grid-cols-1 md:grid-cols-2 gap-3 max-w-2xl">
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1.5">เลือกรางวัลที่ต้องการดูหรือแก้ไขข้อมูล</label>
+            <select id="sheet-award-select" onchange="clearSheetSearch(); renderSheetView()" class="w-full border border-gray-300 rounded-xl px-3 py-2.5 text-sm font-medium text-psu focus:ring-2 focus:ring-psu outline-none">
+              <!-- Populated by JS -->
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1.5">สืบค้นข้ามทุกรางวัล (ชื่อ / สกุล / อีเมล)</label>
+            <div class="relative">
+              <i class="fa-solid fa-magnifying-glass text-gray-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="sheet-global-search" oninput="renderSheetView()" placeholder="พิมพ์ชื่อ สกุล หรืออีเมล เพื่อค้นหา..." class="w-full border border-gray-300 rounded-xl pl-8 pr-8 py-2.5 text-sm focus:ring-2 focus:ring-psu outline-none">
+              <button type="button" id="sheet-search-clear-btn" onclick="clearSheetSearch(); renderSheetView()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600" title="ล้างคำค้นหา">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+          </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
@@ -597,47 +609,78 @@
         </div>
       </form>
     </div>
+  <!-- Modal: Recipient Detail View (Eye Icon) -->
+  <div id="recipient-detail-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-xl">
+      <div class="p-5 border-b border-gray-200 flex items-start justify-between gap-3 sticky top-0 bg-white z-10">
+        <div>
+          <h3 class="text-lg font-bold text-psu font-heading flex items-center gap-2">
+            <i class="fa-solid fa-eye"></i>
+            <span>รายละเอียดผู้รับรางวัล</span>
+          </h3>
+          <p id="rec-detail-award-title" class="text-xs text-gray-500 mt-0.5"></p>
+        </div>
+        <button onclick="closeRecipientDetailModal()" class="text-gray-400 hover:text-gray-600 p-1"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+      <div class="p-5 space-y-4 text-sm">
+        <div class="bg-psu-50/70 border border-psu-100 rounded-xl p-4">
+          <div class="text-xs font-bold text-psu mb-1">ชื่อ-สกุล / หน่วยงาน</div>
+          <div id="rec-detail-fullname" class="text-lg font-bold text-gray-900 font-heading"></div>
+          <div id="rec-detail-faculty" class="text-xs text-gray-600 mt-0.5"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="bg-gray-50 border border-gray-100 rounded-xl p-3">
+            <div class="text-gray-500 mb-0.5">ประเภทผู้รับ</div>
+            <div id="rec-detail-type" class="font-bold text-gray-900"></div>
+          </div>
+          <div class="bg-gray-50 border border-gray-100 rounded-xl p-3">
+            <div class="text-gray-500 mb-0.5">คำนำหน้า / ตำแหน่งทางวิชาการ</div>
+            <div id="rec-detail-title" class="font-bold text-gray-900"></div>
+          </div>
+          <div class="bg-gray-50 border border-gray-100 rounded-xl p-3">
+            <div class="text-gray-500 mb-0.5">อีเมล</div>
+            <div id="rec-detail-email" class="font-bold text-gray-900 break-all"></div>
+          </div>
+          <div class="bg-gray-50 border border-gray-100 rounded-xl p-3">
+            <div class="text-gray-500 mb-0.5">เบอร์ติดต่อ</div>
+            <div id="rec-detail-phone" class="font-bold text-gray-900"></div>
+          </div>
+        </div>
+
+        <div class="bg-gray-50 border border-gray-100 rounded-xl p-3 text-xs">
+          <div class="text-gray-500 mb-0.5">รางวัลที่ได้รับ / สาขา / ผลงาน</div>
+          <div id="rec-detail-subaward" class="font-bold text-gray-900"></div>
+        </div>
+
+        <div class="bg-gray-50 border border-gray-100 rounded-xl p-3 text-xs">
+          <div class="text-gray-500 mb-0.5">หมายเหตุ</div>
+          <div id="rec-detail-note" class="font-bold text-gray-900"></div>
+        </div>
+
+        <!-- Other Awards Received by the Same Person -->
+        <div id="rec-detail-other-awards-wrap" class="hidden bg-indigo-50/60 border border-indigo-200 rounded-xl p-3.5 text-xs space-y-2">
+          <div class="font-bold text-indigo-800 flex items-center gap-1.5">
+            <i class="fa-solid fa-layer-group"></i>
+            <span id="rec-detail-other-awards-title">รายการรางวัลทั้งหมดที่ได้รับ</span>
+          </div>
+          <div id="rec-detail-other-awards-list" class="space-y-1.5"></div>
+        </div>
+      </div>
+      <div class="p-4 border-t border-gray-200 flex flex-wrap items-center justify-between gap-2 bg-gray-50/50">
+        <button type="button" id="rec-detail-copy-btn" class="px-3.5 py-2 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition-colors">
+          <i class="fa-solid fa-copy mr-1"></i>คัดลอก
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeRecipientDetailModal()" class="px-4 py-2 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 text-xs font-semibold">ปิด</button>
+          <button type="button" id="rec-detail-edit-btn" class="px-4 py-2 rounded-xl bg-psu hover:bg-psu-light text-white text-xs font-semibold">
+            <i class="fa-solid fa-pen-to-square mr-1"></i>แก้ไขข้อมูล
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <!-- Modal: Manage Users / Viewers / Coordinators -->
-  <div id="users-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-xl">
-      <div class="p-5 border-b border-gray-200 flex items-center justify-between sticky top-0 bg-white z-10">
-        <div>
-          <h3 class="text-lg font-bold text-psu font-heading">จัดการผู้เกี่ยวข้องและสิทธิ์การเข้าถึง</h3>
-          <p class="text-xs text-gray-500">เพิ่มทีมงาน ผู้บริหาร ฝ่ายลงทะเบียน หรือฝ่ายกราฟิก เพื่อเข้ามาดูข้อมูลในระบบ</p>
-        </div>
-        <button onclick="closeUsersModal()" class="text-gray-400 hover:text-gray-600 p-1"><i class="fa-solid fa-xmark text-xl"></i></button>
-      </div>
-      <div class="p-5 space-y-5">
-        <form id="user-form" onsubmit="saveUserForm(event)" class="bg-gray-50 border border-gray-200 rounded-xl p-4 space-y-3">
-          <div class="text-xs font-bold text-psu">เพิ่ม / อัปเดตผู้ใช้งาน</div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-[11px] font-semibold text-gray-600 mb-1">ชื่อ-สกุล *</label>
-              <input type="text" id="user-form-name" required placeholder="เช่น สมศักดิ์ ใจดี" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-xs bg-white outline-none focus:ring-2 focus:ring-psu">
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-gray-600 mb-1">อีเมล *</label>
-              <input type="email" id="user-form-email" required placeholder="name@psu.ac.th" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-xs bg-white outline-none focus:ring-2 focus:ring-psu">
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-gray-600 mb-1">เบอร์ติดต่อ</label>
-              <input type="text" id="user-form-phone" placeholder="074-28xxxx" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-xs bg-white outline-none focus:ring-2 focus:ring-psu">
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-gray-600 mb-1">ระดับสิทธิ์ *</label>
-              <select id="user-form-role" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-xs bg-white outline-none focus:ring-2 focus:ring-psu">
-                <option value="VIEWER">ผู้ดูข้อมูล (Viewer) - ดูและ Export อย่างเดียว</option>
-                <option value="COORDINATOR">ผู้ประสานงานรางวัล - แก้ได้เฉพาะรางวัลตัวเอง</option>
-                <option value="ADMIN">Super Admin - แก้ได้ทุกรางวัล</option>
-              </select>
-            </div>
-          </div>
-          <div class="flex justify-end">
-            <button type="submit" class="px-4 py-2 rounded-xl bg-psu hover:bg-psu-light text-white text-xs font-semibold transition-colors">
-              <i class="fa-solid fa-user-plus mr-1"></i>บันทึกผู้ใช้งาน
-            </button>
   <!-- Modal: Change Log / Notifications -->
   <div id="changelog-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-xl">
@@ -2281,25 +2324,86 @@
     // ==========================================
     // TAB 3: SHEET VIEW & GRAPHIC EXPORT
     // ==========================================
+    function clearSheetSearch() {
+      const inp = document.getElementById('sheet-global-search');
+      if (inp) inp.value = '';
+    }
+
     function renderSheetView() {
+      const searchInput = document.getElementById('sheet-global-search');
+      const clearBtn = document.getElementById('sheet-search-clear-btn');
+      const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+      if (clearBtn) clearBtn.classList.toggle('hidden', !query);
+
+      const table = document.getElementById('sheet-view-table');
+
+      // โหมดค้นหาข้ามทุกรางวัล (ชื่อ / สกุล / อีเมล)
+      if (query) {
+        const matched = state.recipients.filter(r => {
+          const full = `${r.prefix || ''} ${r.academicTitle || ''} ${r.firstName || ''} ${r.lastName || ''}`.toLowerCase();
+          const email = (r.email || '').toLowerCase();
+          return full.includes(query) || email.includes(query);
+        });
+        document.getElementById('btn-add-recipient').classList.add('hidden');
+        document.getElementById('sheet-table-info').textContent = `ผลการค้นหา "${searchInput.value.trim()}" พบ ${matched.length} รายการ (จากทุกรางวัล)`;
+
+        if (!matched.length) {
+          table.innerHTML = `<tbody><tr><td class="p-8 text-center text-gray-400">ไม่พบรายชื่อผู้รับรางวัลที่ตรงกับคำค้นหา "${searchInput.value.trim()}"</td></tr></tbody>`;
+          return;
+        }
+
+        table.innerHTML = `
+          <thead class="bg-gray-100 text-gray-700 border-b border-gray-200">
+            <tr>
+              <th class="p-2.5 text-center w-10">#</th>
+              <th class="p-2.5 whitespace-nowrap">รางวัลที่ได้รับ</th>
+              <th class="p-2.5">ชื่อ-สกุล / หน่วยงาน</th>
+              <th class="p-2.5">สังกัด</th>
+              <th class="p-2.5">อีเมล</th>
+              <th class="p-2.5 text-center w-24">จัดการ</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${matched.map((r, i) => {
+              const award = state.awards.find(a => a.id === r.awardId);
+              const editable = canEditAward(award);
+              const titlePart = r.recipientType === 'หน่วยงาน' ? '' : [r.prefix, r.academicTitle].filter(Boolean).join('');
+              const fullName = r.recipientType === 'หน่วยงาน' ? r.firstName : `${titlePart}${r.firstName} ${r.lastName}`.trim();
+              return `
+                <tr class="border-b border-gray-100 hover:bg-psu-50/30">
+                  <td class="p-2.5 text-center text-gray-500 border-r border-gray-100">${i + 1}</td>
+                  <td class="p-2.5 border-r border-gray-100">
+                    <span class="inline-block px-2 py-0.5 rounded bg-psu text-white text-[10px] font-bold mr-1">${award?.code || '-'}</span>
+                    <span class="font-semibold text-gray-800">${award?.name || r.awardName || '-'}</span>
+                  </td>
+                  <td class="p-2.5 border-r border-gray-100 font-semibold text-gray-900">${fullName}</td>
+                  <td class="p-2.5 border-r border-gray-100 text-gray-600">${r.faculty || '-'}</td>
+                  <td class="p-2.5 border-r border-gray-100 text-gray-500">${r.email || '-'}</td>
+                  <td class="p-2.5 text-center whitespace-nowrap">
+                    <button onclick="openRecipientDetailModal('${r.id}')" class="text-psu hover:text-psu-light p-1 mr-1" title="ดูรายละเอียด"><i class="fa-solid fa-eye"></i></button>
+                    ${editable ? `<button onclick="openRecipientModal('${r.id}')" class="text-gray-600 hover:text-psu p-1" title="แก้ไขข้อมูล"><i class="fa-solid fa-pen-to-square"></i></button>` : ''}
+                  </td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        `;
+        return;
+      }
+
       const awardId = document.getElementById('sheet-award-select').value;
       const award = state.awards.find(a => a.id === awardId);
       const editable = canEditAward(award);
       const recs = state.recipients.filter(r => r.awardId === awardId);
       document.getElementById('btn-add-recipient').classList.toggle('hidden', !editable);
       document.getElementById('sheet-table-info').textContent = editable
-        ? `รางวัล ${award?.code || ''} (${recs.length} รายการ) — คลิกที่ช่องข้อมูลเพื่อแก้ไขได้โดยตรง`
+        ? `รางวัล ${award?.code || ''} (${recs.length} รายการ)`
         : `รางวัล ${award?.code || ''} (${recs.length} รายการ) — โหมดดูอย่างเดียว`;
 
-      const table = document.getElementById('sheet-view-table');
       if (!recs.length) {
         table.innerHTML = `<tbody><tr><td class="p-8 text-center text-gray-400">ยังไม่มีรายชื่อผู้รับรางวัลในรายการนี้</td></tr></tbody>`;
         return;
       }
-
-      const cell = (id, field, val) => editable
-        ? `<td class="p-2 border-r border-gray-100"><input type="text" value="${(val || '').replace(/"/g, '&quot;')}" onchange="inlineUpdate('${id}', '${field}', this.value)" class="w-full min-w-[90px] bg-transparent hover:bg-gray-50 focus:bg-white focus:ring-1 focus:ring-psu rounded px-1.5 py-1 outline-none"></td>`
-        : `<td class="p-2.5 border-r border-gray-100">${val || '-'}</td>`;
 
       const showMagicCol = award && award.onStage;
 
@@ -2307,40 +2411,26 @@
         <thead class="bg-gray-100 text-gray-700 border-b border-gray-200">
           <tr>
             <th class="p-2.5 text-center w-10">#</th>
-            <th class="p-2.5">ประเภท</th>
-            <th class="p-2.5">คำนำหน้า</th>
-            <th class="p-2.5">ตำแหน่งทางวิชาการ</th>
-            <th class="p-2.5">ชื่อ / หน่วยงาน</th>
-            <th class="p-2.5">สกุล</th>
+            <th class="p-2.5 whitespace-nowrap">ประเภท</th>
+            <th class="p-2.5">ชื่อ-สกุล / หน่วยงาน</th>
             <th class="p-2.5">สังกัด</th>
             <th class="p-2.5">รางวัลที่ได้รับ/ผลงาน</th>
-            <th class="p-2.5">เบอร์ติดต่อ</th>
-            <th class="p-2.5">หมายเหตุ</th>
-            <th class="p-2.5 text-center whitespace-nowrap">สูจิบัตร</th>
             ${showMagicCol ? '<th class="p-2.5 text-center whitespace-nowrap">Magic Link เชิญตอบรับ</th>' : ''}
-            ${editable ? '<th class="p-2.5 text-center w-20">จัดการ</th>' : ''}
+            <th class="p-2.5 text-center w-24">จัดการ</th>
           </tr>
         </thead>
         <tbody>
           ${recs.map((r, i) => {
             const token = r.token || `PSU-${r.id}`;
+            const titlePart = r.recipientType === 'หน่วยงาน' ? '' : [r.prefix, r.academicTitle].filter(Boolean).join('');
+            const fullName = r.recipientType === 'หน่วยงาน' ? r.firstName : `${titlePart}${r.firstName} ${r.lastName}`.trim();
             return `
             <tr class="border-b border-gray-100 hover:bg-psu-50/30">
-              <td class="p-2 text-center text-gray-500 border-r border-gray-100">${i + 1}</td>
-              <td class="p-2 border-r border-gray-100 whitespace-nowrap">${r.recipientType}</td>
-              ${cell(r.id, 'prefix', r.prefix)}
-              ${cell(r.id, 'academicTitle', r.academicTitle)}
-              ${cell(r.id, 'firstName', r.firstName)}
-              ${cell(r.id, 'lastName', r.lastName)}
-              ${cell(r.id, 'faculty', r.faculty)}
-              ${cell(r.id, 'subAward', r.subAward)}
-              ${cell(r.id, 'phone', r.phone)}
-              ${cell(r.id, 'note', r.note)}
-              <td class="p-2 border-r border-gray-100 whitespace-nowrap text-center">
-                <button onclick="copySingleForGraphic('${r.id}')" class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-semibold transition-colors" title="คัดลอกเฉพาะรายการนี้สำหรับจัดหน้าสูจิบัตร">
-                  <i class="fa-solid fa-copy mr-1"></i>คัดลอก
-                </button>
-              </td>
+              <td class="p-2.5 text-center text-gray-500 border-r border-gray-100">${i + 1}</td>
+              <td class="p-2.5 border-r border-gray-100 whitespace-nowrap">${r.recipientType}</td>
+              <td class="p-2.5 border-r border-gray-100 font-semibold text-gray-900">${fullName}</td>
+              <td class="p-2.5 border-r border-gray-100 text-gray-600">${r.faculty || '-'}</td>
+              <td class="p-2.5 border-r border-gray-100 text-gray-600">${r.subAward || '-'}</td>
               ${showMagicCol ? `
                 <td class="p-2 border-r border-gray-100 whitespace-nowrap text-center">
                   <div class="inline-flex items-center gap-1">
@@ -2353,16 +2443,88 @@
                   </div>
                 </td>
               ` : ''}
-              ${editable ? `
-                <td class="p-2 text-center whitespace-nowrap">
-                  <button onclick="openRecipientModal('${r.id}')" class="text-psu hover:text-psu-light p-1 mr-1" title="แก้ไขข้อมูล"><i class="fa-solid fa-pen-to-square"></i></button>
+              <td class="p-2 text-center whitespace-nowrap">
+                <button onclick="openRecipientDetailModal('${r.id}')" class="text-psu hover:text-psu-light p-1 mr-1" title="ดูรายละเอียด"><i class="fa-solid fa-eye"></i></button>
+                ${editable ? `
+                  <button onclick="openRecipientModal('${r.id}')" class="text-gray-600 hover:text-psu p-1 mr-1" title="แก้ไขข้อมูล"><i class="fa-solid fa-pen-to-square"></i></button>
                   <button onclick="deleteRecipient('${r.id}')" class="text-red-500 hover:text-red-700 p-1" title="ลบ"><i class="fa-solid fa-trash-can"></i></button>
-                </td>
-              ` : ''}
+                ` : ''}
+              </td>
             </tr>
           `}).join('')}
         </tbody>
       `;
+    }
+
+    function openRecipientDetailModal(id) {
+      const r = state.recipients.find(x => x.id === id);
+      if (!r) return;
+      const award = state.awards.find(a => a.id === r.awardId);
+      const editable = canEditAward(award);
+      const titlePart = r.recipientType === 'หน่วยงาน' ? '' : [r.prefix, r.academicTitle].filter(Boolean).join('');
+      const fullName = r.recipientType === 'หน่วยงาน' ? r.firstName : `${titlePart}${r.firstName} ${r.lastName}`.trim();
+
+      document.getElementById('rec-detail-award-title').textContent = award ? `${award.code} : ${award.name}` : (r.awardName || '-');
+      document.getElementById('rec-detail-fullname').textContent = fullName;
+      document.getElementById('rec-detail-faculty').textContent = `${r.faculty || '-'}${r.campus ? ` (วิทยาเขต${r.campus})` : ''}`;
+      document.getElementById('rec-detail-type').textContent = r.recipientType || '-';
+      document.getElementById('rec-detail-title').textContent = [r.prefix, r.academicTitle].filter(Boolean).join(' ') || '-';
+      document.getElementById('rec-detail-email').textContent = r.email || '-';
+      document.getElementById('rec-detail-phone').textContent = r.phone || '-';
+      document.getElementById('rec-detail-subaward').textContent = r.subAward || '-';
+      document.getElementById('rec-detail-note').textContent = r.note || '-';
+
+      // ตรวจสอบว่าคนนี้ได้รับมากกว่า 1 รางวัลหรือไม่ (จับคู่จากอีเมล หรือชื่อ-สกุล)
+      const normEmail = (r.email || '').trim().toLowerCase();
+      const normName = `${r.firstName || ''} ${r.lastName || ''}`.trim().toLowerCase();
+      const allAwardsForPerson = state.recipients.filter(x => {
+        const sameEmail = normEmail && (x.email || '').trim().toLowerCase() === normEmail;
+        const sameName = normName && `${x.firstName || ''} ${x.lastName || ''}`.trim().toLowerCase() === normName;
+        return sameEmail || sameName;
+      });
+
+      const otherWrap = document.getElementById('rec-detail-other-awards-wrap');
+      const otherTitle = document.getElementById('rec-detail-other-awards-title');
+      const otherList = document.getElementById('rec-detail-other-awards-list');
+      if (allAwardsForPerson.length > 1) {
+        otherWrap.classList.remove('hidden');
+        otherTitle.textContent = `บุคคล/หน่วยงานนี้ได้รับทั้งหมด ${allAwardsForPerson.length} รางวัล`;
+        otherList.innerHTML = allAwardsForPerson.map(item => {
+          const aw = state.awards.find(a => a.id === item.awardId);
+          const isCurrent = item.id === r.id;
+          return `
+            <div class="flex items-center justify-between gap-2 bg-white border ${isCurrent ? 'border-indigo-400 ring-1 ring-indigo-200' : 'border-indigo-100'} rounded-lg px-2.5 py-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-1.5 py-0.5 rounded bg-psu text-white text-[10px] font-bold">${aw?.code || '-'}</span>
+                  <span class="font-semibold text-gray-900 truncate">${aw?.name || item.awardName || '-'}</span>
+                </div>
+                ${item.subAward ? `<div class="text-[11px] text-gray-500 mt-0.5 truncate">${item.subAward}</div>` : ''}
+              </div>
+              ${isCurrent
+                ? `<span class="text-[10px] font-semibold text-indigo-600 shrink-0">รายการที่ดูอยู่</span>`
+                : `<button type="button" onclick="openRecipientDetailModal('${item.id}')" class="px-2 py-1 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[10px] font-semibold shrink-0">ดูรายการนี้</button>`
+              }
+            </div>
+          `;
+        }).join('');
+      } else {
+        otherWrap.classList.add('hidden');
+      }
+
+      document.getElementById('rec-detail-copy-btn').onclick = () => copySingleForGraphic(r.id);
+      const editBtn = document.getElementById('rec-detail-edit-btn');
+      editBtn.classList.toggle('hidden', !editable);
+      editBtn.onclick = () => {
+        closeRecipientDetailModal();
+        openRecipientModal(r.id);
+      };
+
+      document.getElementById('recipient-detail-modal').classList.remove('hidden');
+    }
+
+    function closeRecipientDetailModal() {
+      document.getElementById('recipient-detail-modal').classList.add('hidden');
     }
     function openRecipientModal(id = null) {
       const form = document.getElementById('recipient-form');
