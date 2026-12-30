@@ -91,9 +91,9 @@
           </div>
           <div>
             <h1 class="text-lg sm:text-xl font-bold text-psu leading-tight font-heading">
-              Pride of PSU
+              Pride of PSU 2027
             </h1>
-            <p class="text-xs text-gray-500">งานคุณค่าสงขลานครินทร์ ประจำปี 2569</p>
+            <p class="text-xs text-gray-500">งานคุณค่าสงขลานครินทร์ ประจำปี 2570</p>
           </div>
         </div>
 
@@ -233,7 +233,7 @@
     <section id="tab-catalog" class="hidden space-y-5">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 class="text-xl font-bold text-gray-900 font-heading">คลังชื่อรางวัลประจำปี (Master Catalog)</h2>
+          <h2 class="text-xl font-bold text-gray-900 font-heading">ชื่อรางวัลประจำปี</h2>
           <p class="text-sm text-gray-500">จัดเรียงลำดับรหัส เปิด/ปิดสิทธิ์ขึ้นเวที ตั้งค่าของรางวัล และกำหนดผู้ประสานงาน</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -392,8 +392,8 @@
           <i class="fa-solid fa-award text-xl"></i>
         </div>
         <div class="text-left">
-          <div class="text-lg font-bold text-psu leading-tight font-heading">งานคุณค่าสงขลานครินทร์ ประจำปี 2569</div>
-          <div class="text-xs text-gray-500">ระบบยืนยันการเข้ารับรางวัล (Pride of PSU RSVP)</div>
+          <div class="text-lg font-bold text-psu leading-tight font-heading">งานคุณค่าสงขลานครินทร์ ประจำปี 2570</div>
+          <div class="text-xs text-gray-500">ระบบยืนยันการเข้ารับรางวัล (Pride of PSU 2027 RSVP)</div>
         </div>
       </div>
 
@@ -710,7 +710,7 @@
   <!-- Footer -->
   <footer id="main-footer" class="bg-gray-50 border-t border-gray-200 py-4 mt-10">
     <div class="max-w-7xl mx-auto px-4 text-center text-xs text-gray-500">
-      Pride of PSU &bull; ระบบจัดการข้อมูลรางวัล งานคุณค่าสงขลานครินทร์ ประจำปี 2569 &bull; พัฒนาด้วยสถาปัตยกรรมแยกส่วน (GitHub Pages + Google Apps Script)
+      Pride of PSU 2027 &bull; ระบบจัดการข้อมูลรางวัล งานคุณค่าสงขลานครินทร์ ประจำปี 2570 &bull; พัฒนาด้วยสถาปัตยกรรมแยกส่วน (GitHub Pages + Google Apps Script)
     </div>
   </footer>
 
@@ -1687,12 +1687,14 @@
       const allActive = state.catalogFilter === 'ALL';
       let html = `
         <button type="button" onclick="setCatalogFilter('ALL')"
-          class="text-left p-3 rounded-xl border transition-all ${allActive ? 'border-gray-800 bg-gray-900 text-white shadow-sm' : 'border-gray-200 bg-white hover:border-gray-400 text-gray-800'}">
+          class="text-left p-3 rounded-xl border transition-all ${allActive ? 'border-psu bg-psu-50 ring-2 ring-psu/20 text-psu shadow-sm' : 'border-gray-200 bg-white hover:border-psu/50 text-gray-800'}">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold font-heading">ทั้งหมด</span>
-            <span class="text-lg font-bold font-heading leading-none">${totalAwards}</span>
+            <div class="min-w-0">
+              <div class="text-xs font-bold font-heading ${allActive ? 'text-psu' : 'text-gray-900'}">ทั้งหมด</div>
+              <div class="text-[11px] mt-1 ${allActive ? 'text-psu/80' : 'text-gray-500'}">รวมทุกหมวด &bull; ${totalRecs} รายการ</div>
+            </div>
+            <span class="text-xl font-bold font-heading leading-none shrink-0">${totalAwards}</span>
           </div>
-          <div class="text-[11px] mt-1 ${allActive ? 'text-gray-300' : 'text-gray-500'}">รวมทุกหมวด &bull; ${totalRecs} รายการ</div>
         </button>
       `;
 
@@ -1706,14 +1708,16 @@
         html += `
           <button type="button" onclick="setCatalogFilter('${cat}')"
             class="text-left p-3 rounded-xl border transition-all ${isActive ? meta.cardActive + ' shadow-sm' : meta.cardIdle}">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-1.5 min-w-0">
-                <span class="w-5 h-5 rounded-md ${meta.badge} text-[11px] font-bold flex items-center justify-center shrink-0">${cat}</span>
-                <span class="text-xs font-bold font-heading text-gray-900 truncate">${meta.label}</span>
+            <div class="flex items-center justify-between gap-2.5">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-10 h-10 rounded-xl ${meta.badge} text-base font-bold flex items-center justify-center shrink-0 shadow-sm">${cat}</span>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold font-heading text-gray-900 truncate">${meta.label}</div>
+                  <div class="text-[11px] text-gray-500 mt-0.5">${catAwards.length} รางวัล &bull; ${catRecsCount} รายการ</div>
+                </div>
               </div>
-              <span class="text-lg font-bold font-heading leading-none text-gray-900 shrink-0">${catAwards.length}</span>
+              <span class="text-xl font-bold font-heading leading-none text-gray-900 shrink-0">${catAwards.length}</span>
             </div>
-            <div class="text-[11px] text-gray-500 mt-1">${catAwards.length} รางวัล &bull; ${catRecsCount} รายการ</div>
           </button>
         `;
       });
