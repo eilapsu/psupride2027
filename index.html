@@ -117,23 +117,23 @@
       <nav class="flex overflow-x-auto -mb-px gap-1 sm:gap-3" aria-label="Tabs">
         <button onclick="switchTab('tab-dashboard')" id="btn-tab-dashboard" class="tab-active whitespace-nowrap py-3 px-3 sm:px-4 text-sm font-heading flex items-center gap-2 transition-colors">
           <i class="fa-solid fa-chart-pie"></i>
-          <span>1. Executive Dashboard</span>
+          <span>ภาพรวม</span>
         </button>
         <button onclick="switchTab('tab-catalog')" id="btn-tab-catalog" class="tab-inactive whitespace-nowrap py-3 px-3 sm:px-4 text-sm font-heading flex items-center gap-2 transition-colors">
           <i class="fa-solid fa-layer-group"></i>
-          <span>2. คลังรางวัล & ตั้งค่า</span>
+          <span>ตั้งค่า</span>
         </button>
         <button onclick="switchTab('tab-import')" id="btn-tab-import" class="tab-inactive whitespace-nowrap py-3 px-3 sm:px-4 text-sm font-heading flex items-center gap-2 transition-colors">
           <i class="fa-solid fa-file-import"></i>
-          <span>3. นำเข้า Excel</span>
+          <span>นำเข้าข้อมูล (Excel)</span>
         </button>
         <button onclick="switchTab('tab-sheet')" id="btn-tab-sheet" class="tab-inactive whitespace-nowrap py-3 px-3 sm:px-4 text-sm font-heading flex items-center gap-2 transition-colors">
           <i class="fa-solid fa-table-list"></i>
-          <span>4. ตารางรายรางวัล & สูจิบัตร</span>
+          <span>ข้อมูลรางวัลทั้งหมด</span>
         </button>
         <button onclick="switchTab('tab-rsvp')" id="btn-tab-rsvp" class="tab-inactive whitespace-nowrap py-3 px-3 sm:px-4 text-sm font-heading flex items-center gap-2 transition-colors">
           <i class="fa-solid fa-envelope-open-text"></i>
-          <span>5. ยืนยันเข้าร่วมงาน (RSVP)</span>
+          <span>ยืนยันเข้าร่วมงาน</span>
         </button>
       </nav>
     </div>
@@ -148,7 +148,7 @@
     <section id="tab-dashboard" class="space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 class="text-xl font-bold text-gray-900 font-heading">Executive Dashboard & สรุปยอดผลิต</h2>
+          <h2 class="text-xl font-bold text-gray-900 font-heading">ภาพรวม & สรุปยอดผลิต</h2>
           <p class="text-sm text-gray-500">ภาพรวมจำนวนรางวัล ผู้เข้ารับรางวัล ยอดผลิตของรางวัล และสถานะการยืนยันเข้าร่วมงาน</p>
         </div>
         <button onclick="renderDashboard()" class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 text-xs font-semibold text-gray-700 transition-colors">
@@ -173,30 +173,36 @@
         <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm">
           <h3 class="text-base font-bold text-psu font-heading mb-3 flex items-center gap-2">
             <i class="fa-solid fa-utensils"></i>
-            <span>สรุปสถานะ RSVP & ประเภทอาหาร</span>
+            <span>สรุปสถานะการเข้าร่วมงาน & ประเภทอาหาร</span>
           </h3>
           <div id="dashboard-rsvp-summary" class="space-y-3 text-sm"></div>
         </div>
       </div>
 
-      <!-- On-stage Awards RSVP Tracker -->
+      <!-- On-stage / All Awards Tracker with Sub-tabs -->
       <div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
-        <div class="p-4 sm:p-5 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-psu-50/40">
+        <div class="p-4 sm:p-5 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-psu-50/40">
           <div>
             <h3 class="text-base font-bold text-psu font-heading flex items-center gap-2">
               <i class="fa-solid fa-microphone-lines"></i>
-              <span>เฉพาะรางวัลขึ้นรับบนเวที & สถานะการตอบรับ (On-stage RSVP)</span>
+              <span>สถานะการตอบรับและจำนวนผู้รับรางวัล</span>
             </h3>
-            <p class="text-xs text-gray-500 mt-0.5">ติดตามยอดผู้ตอบเข้าร่วม ไม่เข้าร่วม และยังไม่ตอบ แยกรายรางวัล</p>
+            <p class="text-xs text-gray-500 mt-0.5">เลือกดูเฉพาะรางวัลที่ขึ้นรับบนเวที หรือดูภาพรวมรางวัลทั้งหมด</p>
           </div>
-          <div id="dashboard-onstage-badge" class="inline-flex items-center gap-2 text-xs font-semibold"></div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex bg-white border border-gray-200 rounded-xl p-1 text-xs font-semibold">
+              <button type="button" id="dash-subtab-onstage" onclick="setDashboardAwardFilter('ONSTAGE')" class="px-3 py-1.5 rounded-lg bg-psu text-white transition-colors">ขึ้นรับบนเวที</button>
+              <button type="button" id="dash-subtab-all" onclick="setDashboardAwardFilter('ALL')" class="px-3 py-1.5 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors">ทั้งหมด</button>
+            </div>
+            <div id="dashboard-onstage-badge" class="inline-flex items-center gap-1.5 text-xs font-semibold"></div>
+          </div>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs">
             <thead class="bg-gray-50 text-gray-600 border-b border-gray-200">
               <tr>
                 <th class="p-3 w-16 text-center">รหัส</th>
-                <th class="p-3">ชื่อรางวัล (เฉพาะขึ้นรับบนเวที)</th>
+                <th class="p-3">ชื่อรางวัล</th>
                 <th class="p-3 text-center w-20">ทั้งหมด</th>
                 <th class="p-3 text-center w-20 text-emerald-700">มา</th>
                 <th class="p-3 text-center w-20 text-red-600">ไม่มา</th>
@@ -680,6 +686,7 @@
     let state = {
       currentRole: 'ADMIN',
       dashboardView: 'summary', // 'summary' | 'registration'
+      dashboardAwardFilter: 'ONSTAGE', // 'ONSTAGE' | 'ALL'
       catalogFilter: 'ALL', // 'ALL' | 'ก' | 'ข' | 'ค' | 'ง'
       awards: [],
       coordinators: [],
@@ -1129,6 +1136,22 @@
     // ==========================================
     // TAB 1: EXECUTIVE DASHBOARD
     // ==========================================
+    function setDashboardAwardFilter(filter) {
+      state.dashboardAwardFilter = filter;
+      const btnOn = document.getElementById('dash-subtab-onstage');
+      const btnAll = document.getElementById('dash-subtab-all');
+      if (btnOn && btnAll) {
+        if (filter === 'ONSTAGE') {
+          btnOn.className = 'px-3 py-1.5 rounded-lg bg-psu text-white transition-colors';
+          btnAll.className = 'px-3 py-1.5 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors';
+        } else {
+          btnAll.className = 'px-3 py-1.5 rounded-lg bg-psu text-white transition-colors';
+          btnOn.className = 'px-3 py-1.5 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors';
+        }
+      }
+      renderDashboard();
+    }
+
     function renderDashboard() {
       const kpiEl = document.getElementById('dashboard-kpi-cards');
       const prodEl = document.getElementById('dashboard-production-list');
@@ -1168,19 +1191,19 @@
           <div class="text-2xl font-bold text-gray-900 font-heading mt-1">${totalRecipients}</div>
           <div class="text-[11px] text-gray-400 mt-0.5">มีสิทธิ์ขึ้นเวที ${onStageRecipients.length} รายการ</div>
         </div>
-        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 shadow-sm">
-          <div class="text-xs font-medium text-emerald-700">ยืนยันเข้าร่วมงาน</div>
-          <div class="text-2xl font-bold text-emerald-700 font-heading mt-1">${attending}</div>
-          <div class="text-[11px] text-emerald-600 mt-0.5">ไม่เข้าร่วม ${declined} รายการ</div>
+        <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+          <div class="text-xs font-medium text-gray-500">ยืนยันเข้าร่วมงาน</div>
+          <div class="text-2xl font-bold text-emerald-600 font-heading mt-1">${attending}</div>
+          <div class="text-[11px] text-gray-400 mt-0.5">ไม่เข้าร่วม ${declined} รายการ</div>
         </div>
-        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 shadow-sm">
-          <div class="text-xs font-medium text-amber-700">รอการตอบรับ (RSVP)</div>
-          <div class="text-2xl font-bold text-amber-700 font-heading mt-1">${pending}</div>
-          <div class="text-[11px] text-amber-600 mt-0.5">จากทั้งหมด ${onStageRecipients.length} รายการ</div>
+        <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+          <div class="text-xs font-medium text-gray-500">รอการตอบรับ</div>
+          <div class="text-2xl font-bold text-amber-500 font-heading mt-1">${pending}</div>
+          <div class="text-[11px] text-gray-400 mt-0.5">จากรางวัลที่ขึ้นรับบนเวที</div>
         </div>
       `;
 
-      // สรุปยอดผลิตของรางวัล
+      // สรุปยอดผลิตของรางวัล (เรียงให้ เกียรติบัตร และ โล่ อยู่บนสุดเสมอ พร้อมยอดรวม)
       const prodMap = {};
       state.awards.forEach(a => {
         const count = state.recipients.filter(r => r.awardId === a.id).length;
@@ -1192,16 +1215,32 @@
         });
       });
 
-      const prodEntries = Object.entries(prodMap);
-      prodEl.innerHTML = prodEntries.length ? prodEntries.map(([name, counts]) => `
-        <div class="flex items-center justify-between border border-gray-100 rounded-xl px-3.5 py-2.5 bg-gray-50/70">
-          <span class="font-semibold text-gray-800">${name}</span>
-          <div class="flex items-center gap-2 text-xs">
+      const PRIORITY_ITEMS = ['เกียรติบัตร', 'โล่'];
+      const prodEntries = Object.entries(prodMap).sort((a, b) => {
+        const ia = PRIORITY_ITEMS.indexOf(a[0]);
+        const ib = PRIORITY_ITEMS.indexOf(b[0]);
+        if (ia !== -1 && ib !== -1) return ia - ib;
+        if (ia !== -1) return -1;
+        if (ib !== -1) return 1;
+        return 0;
+      });
+
+      prodEl.innerHTML = prodEntries.length ? prodEntries.map(([name, counts]) => {
+        const total = counts.central + counts.self;
+        const isPriority = PRIORITY_ITEMS.includes(name);
+        return `
+        <div class="flex items-center justify-between border rounded-xl px-3.5 py-2.5 ${isPriority ? 'border-psu/30 bg-psu-50/50' : 'border-gray-100 bg-gray-50/70'}">
+          <div class="flex items-center gap-2">
+            ${isPriority ? '<span class="w-2 h-2 rounded-full bg-psu"></span>' : ''}
+            <span class="font-semibold ${isPriority ? 'text-psu' : 'text-gray-800'}">${name}</span>
+          </div>
+          <div class="flex items-center gap-1.5 text-xs">
+            <span class="px-2 py-0.5 rounded-full bg-white text-gray-800 border border-gray-300 font-bold">รวม: ${total}</span>
             <span class="px-2 py-0.5 rounded-full bg-psu-50 text-psu border border-psu-100 font-medium">ส่วนกลาง: ${counts.central}</span>
             <span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 border border-gray-200 font-medium">ทำเอง: ${counts.self}</span>
           </div>
         </div>
-      `).join('') : '<div class="text-center text-gray-400 text-xs py-6">ยังไม่มีข้อมูลของรางวัล</div>';
+      `}).join('') : '<div class="text-center text-gray-400 text-xs py-6">ยังไม่มีข้อมูลของรางวัล</div>';
 
       // สรุปอาหาร & RSVP
       const foodEntries = Object.entries(foodCounts);
@@ -1228,25 +1267,28 @@
                 <span class="text-gray-700">${food}</span>
                 <span class="font-bold text-psu">${cnt}</span>
               </div>
-            `).join('') : '<div class="col-span-2 text-center text-gray-400 py-3">ยังไม่มีข้อมูลการเลือกอาหาร</div>'}
+            `).join('') : '<div class="col-span-2 text-center text-gray-400 py-2">ยังไม่มีข้อมูลการเลือกอาหาร</div>'}
           </div>
         </div>
       `;
 
-      // ตารางสรุปเฉพาะรางวัลขึ้นรับบนเวที (On-stage RSVP Tracker)
-      const onStageAwards = state.awards.filter(a => a.onStage);
+      // ตารางสรุปเฉพาะรางวัลขึ้นรับบนเวที หรือรางวัลทั้งหมด (ตามแท็บย่อย)
+      const displayAwards = state.dashboardAwardFilter === 'ALL'
+        ? state.awards
+        : state.awards.filter(a => a.onStage);
+      const displayRecCount = state.recipients.filter(r => displayAwards.some(a => a.id === r.awardId)).length;
       const badgeEl = document.getElementById('dashboard-onstage-badge');
       const tbodyEl = document.getElementById('dashboard-onstage-tbody');
       if (badgeEl && tbodyEl) {
         badgeEl.innerHTML = `
-          <span class="px-2.5 py-1 rounded-full bg-psu text-white">${onStageAwards.length} รางวัล</span>
-          <span class="px-2.5 py-1 rounded-full bg-white border border-gray-300 text-gray-700">${onStageRecipients.length} คน</span>
+          <span class="px-2.5 py-1 rounded-full bg-psu text-white">${displayAwards.length} รางวัล</span>
+          <span class="px-2.5 py-1 rounded-full bg-white border border-gray-300 text-gray-700">${displayRecCount} คน</span>
         `;
 
-        if (!onStageAwards.length) {
-          tbodyEl.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-gray-400">ยังไม่มีรางวัลที่เปิดสิทธิ์ขึ้นรับบนเวที</td></tr>`;
+        if (!displayAwards.length) {
+          tbodyEl.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-gray-400">ยังไม่มีรายการรางวัลในมุมมองนี้</td></tr>`;
         } else {
-          tbodyEl.innerHTML = onStageAwards.map(a => {
+          tbodyEl.innerHTML = displayAwards.map(a => {
             const cat = a.category || (a.code ? String(a.code).split('-')[0].trim() : 'ก');
             const meta = CATEGORY_META[cat] || CATEGORY_META['ก'];
             const recs = state.recipients.filter(r => r.awardId === a.id);
@@ -1266,7 +1308,10 @@
                   <span class="inline-block min-w-[40px] px-2 py-0.5 rounded-md text-[11px] font-bold ${meta.badge}">${a.code}</span>
                 </td>
                 <td class="p-3">
-                  <div class="font-semibold text-gray-900 text-xs sm:text-sm">${a.name}</div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="font-semibold text-gray-900 text-xs sm:text-sm">${a.name}</span>
+                    ${state.dashboardAwardFilter === 'ALL' ? `<span class="text-[10px] px-1.5 py-0.5 rounded-full font-medium ${a.onStage ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-gray-100 text-gray-500 border border-gray-200'}">${a.onStage ? 'ขึ้นเวที' : 'ไม่ขึ้นเวที'}</span>` : ''}
+                  </div>
                   <div class="text-[11px] text-gray-400 mt-0.5">ผู้ประสานงาน: ${a.coordinator?.name || '-'}</div>
                 </td>
                 <td class="p-3 text-center font-bold text-gray-800">${recs.length}</td>
@@ -2035,6 +2080,7 @@
             <th class="p-2.5">รางวัลที่ได้รับ/ผลงาน</th>
             <th class="p-2.5">เบอร์ติดต่อ</th>
             <th class="p-2.5">หมายเหตุ</th>
+            <th class="p-2.5 text-center whitespace-nowrap">สูจิบัตร</th>
             ${showMagicCol ? '<th class="p-2.5 text-center whitespace-nowrap">Magic Link เชิญตอบรับ</th>' : ''}
             ${editable ? '<th class="p-2.5 text-center w-12">ลบ</th>' : ''}
           </tr>
@@ -2054,6 +2100,11 @@
               ${cell(r.id, 'subAward', r.subAward)}
               ${cell(r.id, 'phone', r.phone)}
               ${cell(r.id, 'note', r.note)}
+              <td class="p-2 border-r border-gray-100 whitespace-nowrap text-center">
+                <button onclick="copySingleForGraphic('${r.id}')" class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-semibold transition-colors" title="คัดลอกเฉพาะรายการนี้สำหรับจัดหน้าสูจิบัตร">
+                  <i class="fa-solid fa-copy mr-1"></i>คัดลอก
+                </button>
+              </td>
               ${showMagicCol ? `
                 <td class="p-2 border-r border-gray-100 whitespace-nowrap text-center">
                   <div class="inline-flex items-center gap-1">
@@ -2178,6 +2229,22 @@
       closeRecipientModal();
       renderAll();
       showToast('เพิ่มรายชื่อผู้รับรางวัลเรียบร้อยแล้ว');
+    }
+
+    function copySingleForGraphic(id) {
+      const r = state.recipients.find(x => x.id === id);
+      if (!r) return;
+      const titlePart = r.recipientType === 'หน่วยงาน' ? '' : [r.prefix, r.academicTitle].filter(Boolean).join('');
+      const fullName = r.recipientType === 'หน่วยงาน' ? r.firstName : `${titlePart}${r.firstName} ${r.lastName}`.trim();
+      const text = `${fullName}\n${r.faculty}\n${r.subAward || '-'}`;
+
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast(`คัดลอกข้อมูลของ ${fullName} สำหรับสูจิบัตรแล้ว`);
     }
 
     function copyForGraphic() {
