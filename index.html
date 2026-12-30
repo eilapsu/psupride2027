@@ -242,59 +242,15 @@
               <h2 class="text-xl font-bold text-gray-900 font-heading">คลังชื่อรางวัลประจำปี (Master Catalog)</h2>
               <p class="text-sm text-gray-500">จัดเรียงลำดับรหัส เปิด/ปิดสิทธิ์ขึ้นเวที ตั้งค่าของรางวัล และกำหนดผู้ประสานงาน</p>
             </div>
-            <button onclick="openAwardModal()" id="btn-add-award" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-psu hover:bg-psu-light text-white text-sm font-medium shadow-sm transition-colors">
-              <i class="fa-solid fa-plus"></i>
-              <span>เพิ่มรางวัลใหม่ประจำปี</span>
-            </button>
-          </div>
-
-          <div id="award-catalog-list" class="space-y-3">
-            <!-- Rendered by JS -->
-          </div>
-        </div>
-
-        <!-- Right: Excel Import & AI Cleaning -->
-        <div class="lg:col-span-5 space-y-4">
-          <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm sticky top-36">
-            <h3 class="text-base font-bold text-psu font-heading flex items-center gap-2 mb-1">
-              <i class="fa-solid fa-file-import"></i>
-              <span>นำเข้าไฟล์ Excel / CSV (Import-First)</span>
-            </h3>
-            <p class="text-xs text-gray-500 mb-4">เลือกชื่อรางวัลจากคลังก่อน แล้วอัปโหลดไฟล์เพื่อตรวจสอบและทำความสะอาดข้อมูลก่อนบันทึก</p>
-
-            <div class="space-y-4">
-              <div>
-                <label class="block text-xs font-semibold text-gray-700 mb-1.5">1. เลือกรางวัลปลายทาง</label>
-                <select id="import-award-select" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-psu focus:border-psu outline-none">
-                  <!-- Populated by JS -->
-                </select>
-              </div>
-
-              <div>
-                <label class="block text-xs font-semibold text-gray-700 mb-1.5">2. อัปโหลดไฟล์ Excel (.xlsx, .xls, .csv)</label>
-                <label class="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-gray-300 rounded-xl cursor-pointer bg-gray-50 hover:bg-psu-50 hover:border-psu transition-colors">
-                  <div class="flex flex-col items-center justify-center pt-4 pb-4 px-2 text-center">
-                    <i class="fa-solid fa-cloud-arrow-up text-2xl text-psu mb-1"></i>
-                    <p class="text-xs text-gray-700 font-medium">คลิกเพื่อเลือกไฟล์ หรือลากไฟล์มาวาง</p>
-                    <p class="text-[11px] text-gray-400 mt-0.5">รองรับ .xlsx, .xls, .csv</p>
-                  </div>
-                  <input id="excel-file-input" type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelUpload(event)">
-                </label>
-              </div>
-
-              <div class="flex items-center gap-2">
-                <button onclick="loadSampleImportData()" class="flex-1 py-2 px-3 rounded-xl border border-psu text-psu hover:bg-psu-50 text-xs font-semibold transition-colors">
-                  <i class="fa-solid fa-flask mr-1"></i>จำลองข้อมูลนำเข้า (มีคำผิดกฎ)
-                </button>
-                <button onclick="downloadImportTemplate()" class="py-2 px-3 rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-50 text-xs font-semibold transition-colors" title="ดาวน์โหลดไฟล์เทมเพลต">
-                  <i class="fa-solid fa-download mr-1"></i>เทมเพลต
-                </button>
-              </div>
-
-              <div class="text-[11px] text-gray-500 bg-gray-50 rounded-xl p-3 border border-gray-200 leading-relaxed">
-                <span class="font-semibold text-gray-700">คอลัมน์หลักด้านซ้ายสุด:</span><br>
-                ประเภทผู้รับ (บุคคล/หน่วยงาน), คำนำหน้า, ตำแหน่งทางวิชาการ, ชื่อ (หรือชื่อหน่วยงาน), สกุล, สังกัด, อีเมล, ชื่อรางวัล, รางวัลที่ได้รับ
-              </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="openUsersModal()" class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg border border-psu text-psu hover:bg-psu-50 text-sm font-medium transition-colors">
+                <i class="fa-solid fa-users-gear"></i>
+                <span>จัดการผู้เกี่ยวข้อง</span>
+              </button>
+              <button onclick="openAwardModal()" id="btn-add-award" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-psu hover:bg-psu-light text-white text-sm font-medium shadow-sm transition-colors">
+                <i class="fa-solid fa-plus"></i>
+                <span>เพิ่มรางวัลใหม่ประจำปี</span>
+              </button>
             </div>
           </div>
         </div>
@@ -539,66 +495,66 @@
               <option value="หน่วยงาน">หน่วยงาน</option>
             </select>
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-gray-700 mb-1">วิทยาเขต</label>
-            <select id="rec-form-campus" class="w-full border border-gray-300 rounded-xl px-3 py-2 outline-none">
-              <option value="หาดใหญ่">หาดใหญ่</option>
-              <option value="ปัตตานี">ปัตตานี</option>
-              <option value="ภูเก็ต">ภูเก็ต</option>
-              <option value="สุราษฎร์ธานี">สุราษฎร์ธานี</option>
-              <option value="ตรัง">ตรัง</option>
-            </select>
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-gray-700 mb-1">คำนำหน้า</label>
-            <input type="text" id="rec-form-prefix" placeholder="นาย / นาง / นางสาว" class="w-full border border-gray-300 rounded-xl px-3 py-2 outline-none">
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-gray-700 mb-1">ตำแหน่งทางวิชาการ</label>
-            <input type="text" id="rec-form-academic" placeholder="รองศาสตราจารย์ / ผู้ช่วยศาสตราจารย์" class="w-full border border-gray-300 rounded-xl px-3 py-2 outline-none">
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-gray-700 mb-1">ชื่อ / ชื่อหน่วยงาน *</label>
-            <input type="text" id="rec-form-fname" required class="w-full border border-gray-300 rounded-xl px-3 py-2 outline-none">
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-gray-700 mb-1">นามสกุล</label>
-            <input type="text" id="rec-form-lname" class="w-full border border-gray-300 rounded-xl px-3 py-2 outline-none">
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-gray-700 mb-1">สังกัด / คณะ *</label>
-            <input type="text" id="rec-form-faculty" required class="w-full border border-gray-300 rounded-xl px-3 py-2 outline-none">
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-gray-700 mb-1">อีเมล *</label>
-            <input type="email" id="rec-form-email" required class="w-full border border-gray-300 rounded-xl px-3 py-2 outline-none">
-          </div>
-        </div>
+  <!-- Modal: Manage Users / Viewers / Coordinators -->
+  <div id="users-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-xl">
+      <div class="p-5 border-b border-gray-200 flex items-center justify-between sticky top-0 bg-white z-10">
         <div>
-          <label class="block text-xs font-semibold text-gray-700 mb-1">รางวัลที่ได้รับ / ชื่อผลงาน</label>
-          <input type="text" id="rec-form-subaward" class="w-full border border-gray-300 rounded-xl px-3 py-2 outline-none">
+          <h3 class="text-lg font-bold text-psu font-heading">จัดการผู้เกี่ยวข้องและสิทธิ์การเข้าถึง</h3>
+          <p class="text-xs text-gray-500">เพิ่มทีมงาน ผู้บริหาร ฝ่ายลงทะเบียน หรือฝ่ายกราฟิก เพื่อเข้ามาดูข้อมูลในระบบ</p>
         </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-gray-700 mb-1">เบอร์ติดต่อ</label>
-            <input type="text" id="rec-form-phone" class="w-full border border-gray-300 rounded-xl px-3 py-2 outline-none">
+        <button onclick="closeUsersModal()" class="text-gray-400 hover:text-gray-600 p-1"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+      <div class="p-5 space-y-5">
+        <form id="user-form" onsubmit="saveUserForm(event)" class="bg-gray-50 border border-gray-200 rounded-xl p-4 space-y-3">
+          <div class="text-xs font-bold text-psu">เพิ่ม / อัปเดตผู้ใช้งาน</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-gray-600 mb-1">ชื่อ-สกุล *</label>
+              <input type="text" id="user-form-name" required placeholder="เช่น สมศักดิ์ ใจดี" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-xs bg-white outline-none focus:ring-2 focus:ring-psu">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-gray-600 mb-1">อีเมล *</label>
+              <input type="email" id="user-form-email" required placeholder="name@psu.ac.th" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-xs bg-white outline-none focus:ring-2 focus:ring-psu">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-gray-600 mb-1">เบอร์ติดต่อ</label>
+              <input type="text" id="user-form-phone" placeholder="074-28xxxx" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-xs bg-white outline-none focus:ring-2 focus:ring-psu">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-gray-600 mb-1">ระดับสิทธิ์ *</label>
+              <select id="user-form-role" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-xs bg-white outline-none focus:ring-2 focus:ring-psu">
+                <option value="VIEWER">ผู้ดูข้อมูล (Viewer) - ดูและ Export อย่างเดียว</option>
+                <option value="COORDINATOR">ผู้ประสานงานรางวัล - แก้ได้เฉพาะรางวัลตัวเอง</option>
+                <option value="ADMIN">Super Admin - แก้ได้ทุกรางวัล</option>
+              </select>
+            </div>
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-gray-700 mb-1">หมายเหตุ</label>
-            <input type="text" id="rec-form-note" class="w-full border border-gray-300 rounded-xl px-3 py-2 outline-none">
+          <div class="flex justify-end">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-psu hover:bg-psu-light text-white text-xs font-semibold transition-colors">
+              <i class="fa-solid fa-user-plus mr-1"></i>บันทึกผู้ใช้งาน
+            </button>
+          </div>
+        </form>
+
+        <div>
+          <div class="text-xs font-bold text-gray-700 mb-2">รายชื่อผู้ใช้งานทั้งหมดในระบบ</div>
+          <div class="border border-gray-200 rounded-xl overflow-hidden">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-gray-100 text-gray-600">
+                <tr>
+                  <th class="p-2.5">ชื่อ-สกุล</th>
+                  <th class="p-2.5">อีเมล</th>
+                  <th class="p-2.5">เบอร์ติดต่อ</th>
+                  <th class="p-2.5">สิทธิ์</th>
+                  <th class="p-2.5 text-center w-14">ลบ</th>
+                </tr>
+              </thead>
+              <tbody id="users-list-tbody"></tbody>
+            </table>
           </div>
         </div>
-        <div class="flex justify-end gap-2 pt-3 border-t border-gray-200">
-          <button type="button" onclick="closeRecipientModal()" class="px-4 py-2 rounded-xl border border-gray-300 text-gray-700 text-sm">ยกเลิก</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-psu text-white text-sm font-semibold">เพิ่มรายชื่อ</button>
-        </div>
-      </form>
+      </div>
     </div>
   </div>
 
@@ -618,7 +574,7 @@
      * - หากต้องการใช้ข้อมูลจริง ให้เปลี่ยน USE_MOCK เป็น false และวาง Web App URL ใน API_URL
      */
     const USE_MOCK = false;
-    const API_URL = 'https://script.google.com/macros/s/AKfycbypJQ2OUUYh1MHUGu4kk_gQU-P7sr4_OP2j8uXaoEhlg5bHzJUVRh_SwcDiwu2XS_n3bg/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwnq8FnaFozCO1FkoJcA6X78uWm5eQL0o8UQcbfNTTLiJJGIR9bnVZuaJxb5MBTl8CTKw/exec';
 
     // ตัวเลือกของรางวัลมาตรฐาน
     const DEFAULT_AWARD_ITEMS = [
@@ -638,6 +594,7 @@
       currentRole: 'ADMIN',
       dashboardView: 'summary', // 'summary' | 'registration'
       awards: [],
+      coordinators: [],
       recipients: [],
       rsvpMap: {}, // key: recipientId
       importBuffer: [],
@@ -828,12 +785,13 @@
           const data = await res.json();
           if (data.success) {
             state.awards = data.awards || [];
+            state.coordinators = data.coordinators || [];
             state.recipients = data.recipients || [];
             state.rsvpMap = data.rsvpMap || {};
           }
         } catch (err) {
-          showToast('โหลดข้อมูลจาก API ไม่สำเร็จ ใช้ข้อมูลจำลองแทน', 'warning');
-          initMockData();
+          console.error('Load Error:', err);
+          showToast('ไม่สามารถดึงข้อมูลจาก Google Sheets ได้: ' + err.message, 'error');
         }
       }
 
@@ -846,6 +804,136 @@
       if (tokenParam) {
         enterStandaloneRsvpMode(tokenParam);
       }
+    }
+
+    function getAllUsersList() {
+      const map = new Map();
+      state.awards.forEach(a => {
+        if (a.coordinator && a.coordinator.email) {
+          const k = a.coordinator.email.toLowerCase();
+          map.set(k, {
+            email: a.coordinator.email,
+            name: a.coordinator.name || '',
+            phone: a.coordinator.phone || '',
+            role: 'COORDINATOR'
+          });
+        }
+      });
+      (state.coordinators || []).forEach(c => {
+        if (c && c.email) {
+          map.set(c.email.toLowerCase(), {
+            email: c.email,
+            name: c.name || '',
+            phone: c.phone || '',
+            role: c.role || 'VIEWER'
+          });
+        }
+      });
+      return [...map.values()];
+    }
+
+    function populateRoleSwitcher() {
+      const sel = document.getElementById('role-switcher');
+      const users = getAllUsersList();
+      const roleLabels = { ADMIN: 'Admin', COORDINATOR: 'ผู้ประสานงาน', VIEWER: 'ผู้ดูข้อมูล' };
+      sel.innerHTML = `<option value="ADMIN">Super Admin (แก้ได้ทุกรางวัล)</option>` +
+        users.map(u => `<option value="${u.email}">${roleLabels[u.role] || 'ผู้ดูข้อมูล'}: ${u.name || u.email}</option>`).join('');
+      if (state.currentRole !== 'ADMIN' && users.some(u => u.email === state.currentRole)) {
+        sel.value = state.currentRole;
+      }
+    }
+
+    function handleRoleChange() {
+      state.currentRole = document.getElementById('role-switcher').value;
+      const banner = document.getElementById('catalog-permission-banner');
+      const userObj = getAllUsersList().find(u => u.email === state.currentRole);
+      if (state.currentRole === 'ADMIN' || (userObj && userObj.role === 'ADMIN')) {
+        banner.classList.add('hidden');
+      } else if (userObj && userObj.role === 'VIEWER') {
+        banner.classList.remove('hidden');
+        banner.querySelector('span').textContent = 'คุณกำลังใช้งานในมุมมองผู้ดูข้อมูล (Viewer) สามารถดูข้อมูลและ Export ได้ทั้งหมด แต่ไม่สามารถแก้ไขข้อมูลได้';
+      } else {
+        banner.classList.remove('hidden');
+        banner.querySelector('span').textContent = 'คุณกำลังใช้งานในมุมมองผู้ประสานงานรางวัล สามารถแก้ไขได้เฉพาะรางวัลที่คุณดูแลเท่านั้น (แต่ดูและ Export ข้อมูลทั้งหมดได้)';
+      }
+      renderCatalog();
+      renderSheetView();
+    }
+
+    function canEditAward(award) {
+      if (state.currentRole === 'ADMIN') return true;
+      const userObj = getAllUsersList().find(u => u.email === state.currentRole);
+      if (userObj && userObj.role === 'ADMIN') return true;
+      if (userObj && userObj.role === 'VIEWER') return false;
+      return award && award.coordinator && award.coordinator.email === state.currentRole;
+    }
+
+    // Users / Viewers Management Modal
+    function openUsersModal() {
+      document.getElementById('user-form').reset();
+      renderUsersList();
+      document.getElementById('users-modal').classList.remove('hidden');
+    }
+
+    function closeUsersModal() {
+      document.getElementById('users-modal').classList.add('hidden');
+    }
+
+    function renderUsersList() {
+      const tbody = document.getElementById('users-list-tbody');
+      const users = getAllUsersList();
+      const roleBadges = {
+        ADMIN: 'bg-psu-50 text-psu border-psu-100',
+        COORDINATOR: 'bg-amber-50 text-amber-700 border-amber-200',
+        VIEWER: 'bg-gray-100 text-gray-700 border-gray-200'
+      };
+      const roleNames = {
+        ADMIN: 'Super Admin',
+        COORDINATOR: 'ผู้ประสานงาน',
+        VIEWER: 'ผู้ดูข้อมูล (Viewer)'
+      };
+      if (!users.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-gray-400">ยังไม่มีรายชื่อผู้เกี่ยวข้อง</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = users.map(u => `
+        <tr class="border-t border-gray-100 hover:bg-gray-50">
+          <td class="p-2.5 font-medium text-gray-900">${u.name || '-'}</td>
+          <td class="p-2.5 text-gray-600">${u.email}</td>
+          <td class="p-2.5 text-gray-500">${u.phone || '-'}</td>
+          <td class="p-2.5"><span class="px-2 py-0.5 rounded-full border text-[10px] font-semibold ${roleBadges[u.role] || roleBadges.VIEWER}">${roleNames[u.role] || roleNames.VIEWER}</span></td>
+          <td class="p-2.5 text-center">
+            <button onclick="deleteUser('${u.email}')" class="text-red-500 hover:text-red-700 p-1" title="ลบ"><i class="fa-solid fa-trash-can"></i></button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function saveUserForm(e) {
+      e.preventDefault();
+      const user = {
+        name: document.getElementById('user-form-name').value.trim(),
+        email: document.getElementById('user-form-email').value.trim(),
+        phone: document.getElementById('user-form-phone').value.trim(),
+        role: document.getElementById('user-form-role').value
+      };
+      const idx = state.coordinators.findIndex(c => c.email.toLowerCase() === user.email.toLowerCase());
+      if (idx !== -1) state.coordinators[idx] = user;
+      else state.coordinators.push(user);
+
+      await apiCall('saveCoordinator', { coordinator: user });
+      document.getElementById('user-form').reset();
+      populateRoleSwitcher();
+      renderUsersList();
+      showToast(`บันทึกผู้ใช้งาน ${user.name} เรียบร้อยแล้ว`);
+    }
+
+    async function deleteUser(email) {
+      state.coordinators = state.coordinators.filter(c => c.email.toLowerCase() !== email.toLowerCase());
+      await apiCall('deleteCoordinator', { email });
+      populateRoleSwitcher();
+      renderUsersList();
+      showToast('ลบรายชื่อผู้ใช้งานเรียบร้อยแล้ว');
     }
 
     /**
@@ -911,29 +999,6 @@
       document.getElementById('btn-' + tabId).className = 'tab-active whitespace-nowrap py-3 px-3 sm:px-4 text-sm font-heading flex items-center gap-2 transition-colors';
       if (tabId === 'tab-dashboard') renderDashboard();
       if (tabId === 'tab-sheet') renderSheetView();
-    }
-
-    function populateRoleSwitcher() {
-      const sel = document.getElementById('role-switcher');
-      const coords = [...new Map(state.awards.map(a => [a.coordinator.email, a.coordinator])).values()];
-      sel.innerHTML = `<option value="ADMIN">Super Admin (แก้ได้ทุกรางวัล)</option>` +
-        coords.map(c => `<option value="${c.email}">ผู้ประสานงาน: ${c.name}</option>`).join('');
-    }
-
-    function handleRoleChange() {
-      state.currentRole = document.getElementById('role-switcher').value;
-      const banner = document.getElementById('catalog-permission-banner');
-      if (state.currentRole === 'ADMIN') {
-        banner.classList.add('hidden');
-      } else {
-        banner.classList.remove('hidden');
-      }
-      renderCatalog();
-      renderSheetView();
-    }
-
-    function canEditAward(award) {
-      return state.currentRole === 'ADMIN' || (award && award.coordinator.email === state.currentRole);
     }
 
     // Toast Utility
